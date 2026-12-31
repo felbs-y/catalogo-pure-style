@@ -237,7 +237,7 @@ var ITEMS = [
      R$ 230, tamanhos 37/39/40/43, 1 unidade por tamanho.
      Galeria de 3 fotos (lateral studio é a capa; topo e
      costas inteiras). */
-  { id: "vans-knu-potato-preto-branco", code: "TEN-30", category: "Tênis", femType: "Tênis", brand: "Vans", model: "KNU Potato", color: "preto/branco", sizes: [39, 40, 43], soldOut: [{ size: 40, since: "2026-12-25" }], price: 230, studio: true,
+  { id: "vans-knu-potato-preto-branco", code: "TEN-30", category: "Tênis", femType: "Tênis", brand: "Vans", model: "KNU Potato", color: "preto/branco", sizes: [39, 40, 43], soldOut: [{ size: 40, since: "2026-12-25" }, { size: 43, since: "2026-12-31" }], price: 230, studio: true,
     keywords: "vans knu potato preto branco skate",
     imgs: [
       { src: "assets/tenis/ten-30-1.webp", label: "Lateral" },
