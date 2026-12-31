@@ -1,0 +1,17 @@
+# Catálogo Pure Style — GitHub Pages
+
+Cópia do catálogo feita só com arquivos de texto (a publicação no
+GitHub recusa foto binária): as fotos e fontes vão codificadas em
+base64 em `fotos/parte-*.txt` e o `sw.js` decodifica sob demanda —
+a página inicial baixa uma parte só; cada categoria e cada detalhe
+baixam as suas partes ao abrir. Nada baixa tudo na abertura.
+
+- Arquivos: 38 · total 25.4 MiB de texto
+- Abertura (index + sw.js + manifesto + parte inicial):
+  515 KB
+  (299 KB com gzip do Pages)
+- Versão das fotos: 0a3fdaad59e8
+
+Não editar à mão: gerar de novo com `gerar-github-pages-export.py`
+a partir do catálogo oficial, subir todos os arquivos e apagar do
+repositório as `fotos/parte-*.txt` que não existirem mais.
