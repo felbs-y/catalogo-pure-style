@@ -2774,33 +2774,32 @@ function cartTotalValue() {
   return Math.max(0, cartSubtotalValue() - cartCouponDiscount());
 }
 
-/* Nome e telefone OPCIONAIS do cliente, na sacolinha: se
-   preencher, entram na mensagem copiada do pedido pra loja
-   salvar o contato (mesmo se ela mandar de outro número);
-   vazios, a mensagem sai como sempre, sem travar nada.
-   Ficam salvos no aparelho dela (mesmo storageGet/storageSet
-   dos favoritos e da sacolinha, com try/catch) pra já virem
-   preenchidos na próxima vez, editáveis e apagáveis. */
+/* Nome OPCIONAL do cliente, na sacolinha: se preencher,
+   entra na mensagem copiada do pedido; vazio, a mensagem
+   sai como sempre, sem travar nada. Sem campo de telefone:
+   o contato já aparece no WhatsApp quando a pessoa envia.
+   Fica salvo no aparelho dela (mesmo storageGet/storageSet
+   dos favoritos e da sacolinha, com try/catch) pra já vir
+   preenchido na próxima vez, editável e apagável. */
 var CONTACT_KEY = "pure-style-cliente";
 var customerNameInput = document.getElementById("customer-name");
-var customerPhoneInput = document.getElementById("customer-phone");
 try {
   var savedContact = JSON.parse(storageGet(CONTACT_KEY) || "null");
   if (savedContact && typeof savedContact === "object") {
     if (typeof savedContact.name === "string") customerNameInput.value = savedContact.name;
-    if (typeof savedContact.phone === "string") customerPhoneInput.value = savedContact.phone;
+    /* Versões antigas salvavam também o telefone: regrava só
+       o nome pra ele sair do aparelho e nunca ir na mensagem. */
+    if (typeof savedContact.phone === "string") {
+      storageSet(CONTACT_KEY, JSON.stringify({ name: customerNameInput.value }));
+    }
   }
-} catch (e) { /* sem contato salvo, campos começam vazios */ }
+} catch (e) { /* sem nome salvo, campo começa vazio */ }
 function customerName() {
   return customerNameInput.value.replace(/\s+/g, " ").trim();
 }
-function customerPhone() {
-  return customerPhoneInput.value.replace(/\s+/g, " ").trim();
-}
 function onContactInput() {
   storageSet(CONTACT_KEY, JSON.stringify({
-    name: customerNameInput.value,
-    phone: customerPhoneInput.value
+    name: customerNameInput.value
   }));
   /* Atualiza só a prévia da mensagem, sem remontar a sacola
      (senão o foco sai do campo enquanto a pessoa digita). */
@@ -2809,7 +2808,6 @@ function onContactInput() {
   }
 }
 customerNameInput.addEventListener("input", onContactInput);
-customerPhoneInput.addEventListener("input", onContactInput);
 
 function cartMessage() {
   var lines = ["Olá! Vi no catálogo da Pure Style e quero comprar:", ""];
@@ -2850,7 +2848,6 @@ function cartMessage() {
   }
   lines.push("Total do pedido: " + money(cartTotalValue()));
   if (customerName()) lines.push("Nome: " + customerName());
-  if (customerPhone()) lines.push("Telefone/WhatsApp: " + customerPhone());
   lines.push(cartCount() === 1 ? "Ainda está disponível?" : "Ainda estão disponíveis?");
   return lines.join("\n");
 }

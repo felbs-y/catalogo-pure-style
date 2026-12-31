@@ -1773,13 +1773,12 @@
         text-decoration: underline; text-underline-offset: 3px;
         padding: 8px 2px; min-height: 40px;
       }
-      /* Nome e telefone opcionais na sacolinha, antes de copiar a
+      /* Nome opcional na sacolinha, antes de copiar a
          mensagem: sem preencher, finaliza do mesmo jeito. */
       .contact-box { margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); padding: 13px 15px; }
       .contact-title { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
       .contact-note { margin: 6px 0 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
       .contact-grid { display: grid; gap: 12px; }
-      @media (min-width: 560px) { .contact-grid { grid-template-columns: 1fr 1fr; } }
       .contact-field { display: grid; gap: 6px; min-width: 0; }
       .contact-field label { font-size: 14.5px; font-weight: 600; }
       .contact-input {
@@ -2267,7 +2266,7 @@
       /* Texto explicativo no topo da finalização da sacolinha
          (Felipe, 24/12/2026): por extenso, na largura toda, pra
          ocupar poucas linhas e a pessoa entender como finalizar
-         antes do cupom, do contato opcional e de copiar. */
+         antes do cupom, do nome opcional e de copiar. */
       .checkout-note {
         width: 100%;
         margin: 16px 0 0;
@@ -3340,16 +3339,12 @@
             </div>
 
             <div class="contact-box">
-              <span class="contact-title">Seu contato</span>
-              <p class="contact-note">Se preencher, vai junto na mensagem do pedido pra loja salvar seu contato. Fica salvo neste aparelho pra próxima vez — pode apagar quando quiser.</p>
+              <span class="contact-title">Seu nome</span>
+              <p class="contact-note">Se preencher, vai junto na mensagem do pedido. Fica salvo neste aparelho pra próxima vez — pode apagar quando quiser.</p>
               <div class="contact-grid">
                 <div class="contact-field">
                   <label for="customer-name">Seu nome (opcional)</label>
                   <input class="contact-input" id="customer-name" type="text" placeholder="Como a gente te chama?" autocomplete="name" maxlength="60" />
-                </div>
-                <div class="contact-field">
-                  <label for="customer-phone">Seu telefone/WhatsApp (opcional)</label>
-                  <input class="contact-input" id="customer-phone" type="tel" inputmode="tel" placeholder="(15) 99999-9999" autocomplete="tel" maxlength="20" />
                 </div>
               </div>
             </div>
