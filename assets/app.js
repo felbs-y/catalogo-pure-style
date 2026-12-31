@@ -8,7 +8,18 @@
    abrir (tempo ocioso) ou no primeiro toque da pessoa —
    a capa (caramelo + grade de categorias) abre sozinha.
    A CADA edição deste arquivo, trocar o ?v= do app.js no
-   arranque do index.html. */
+   arranque do index.html.
+
+   DUAS VERSÕES, UMA BASE SÓ (31/12/2026): PS_LOJA vem do
+   index.html. false (aqui no Muse) = vendedoras, só
+   navegar e ver itens — sem sacolinha, favoritos, cupom
+   nem WhatsApp: nada disso monta nem abre. true (site da
+   loja no GitHub Pages, gerado por
+   gerar-github-pages-export.py a partir desta mesma base)
+   = compra completa. Item/foto/tamanho/preço mora no
+   dados.js e vale pros dois; nunca duplicar regra de
+   compra fora daqui, senão as versões divergem. */
+var PS_LOJA = window.PS_LOJA === true;
 
 /* Antes dos dados chegarem, listas vazias: a capa, o banner
    e a grade de categorias funcionam sem produto nenhum.
@@ -103,9 +114,12 @@ function initData() {
   buildBrandChips();
   buildSizeChips();
   syncFilterVisibility();
-  syncFavCount();
-  restoreCart();
-  syncCart();
+  /* Favoritos/sacola só existem na loja. */
+  if (PS_LOJA) {
+    syncFavCount();
+    restoreCart();
+    syncCart();
+  }
   var hint = document.getElementById("loading-hint");
   if (hint) hint.remove();
   openFromHash();
@@ -386,7 +400,7 @@ function storageSet(key, value) {
 var FAV_KEY = "pure-style-favoritos";
 var favorites = [];
 try {
-  var savedFavs = JSON.parse(storageGet(FAV_KEY) || "[]");
+  var savedFavs = PS_LOJA ? JSON.parse(storageGet(FAV_KEY) || "[]") : [];
   if (Array.isArray(savedFavs)) {
     favorites = savedFavs.filter(function (id) { return typeof id === "string"; });
   }
@@ -891,7 +905,7 @@ function buildCard(item) {
       : badge === "Frente e verso"
         ? ", com foto da frente e do verso"
         : badge ? ", com " + badge : "") +
-    (soldOutAll
+    (soldOutAll || !PS_LOJA
       ? ". Toque para ver o item."
       : item.category === "Bonés"
         ? ". Toque para escolher o fechamento e adicionar ao carrinho."
@@ -922,10 +936,12 @@ function buildCard(item) {
         : '<span class="card-color">' + swatches(item.color) + item.color + "</span>" +
           '<span class="card-sizes">' + pills + "</span>") +
       '<span class="card-foot"><span class="price">' + priceHtml(item) + '</span>' +
-      '<span class="card-cta">' + (soldOutAll ? "Esgotado" : "Adicionar →") + "</span></span>" +
+      '<span class="card-cta">' + (soldOutAll ? "Esgotado" : PS_LOJA ? "Adicionar →" : "Ver detalhes →") + "</span></span>" +
     "</span>";
   main.addEventListener("click", function () { openItem(idx); });
   card.appendChild(main);
+  /* Estrela de favorito só na loja. */
+  if (!PS_LOJA) return card;
   var fav = document.createElement("button");
   fav.type = "button";
   fav.className = "fav-btn";
@@ -1780,6 +1796,7 @@ syncFilterVisibility();
 
 /* ---------- favoritos ---------- */
 function syncFavCount() {
+  if (!PS_LOJA) return;
   /* Sem os dados ainda, conta os ids guardados; com os
      dados, conta só os que ainda existem no catálogo. */
   var n = dataReady ? favoriteItems().length : favorites.length;
@@ -1788,6 +1805,7 @@ function syncFavCount() {
     "Abrir favoritos, " + n + (n === 1 ? " item" : " itens"));
 }
 function toggleFavorite(item) {
+  if (!PS_LOJA) return;
   var i = favorites.indexOf(item.id);
   if (i === -1) favorites.push(item.id);
   else favorites.splice(i, 1);
@@ -1813,6 +1831,7 @@ function renderFavorites() {
 }
 var favLastFocus = null;
 function openFavorites() {
+  if (!PS_LOJA) return;
   favLastFocus = document.activeElement;
   renderFavorites();
   document.getElementById("fav-overlay").classList.add("open");
@@ -2789,7 +2808,7 @@ function cartTotalValue() {
 var CONTACT_KEY = "pure-style-cliente";
 var customerNameInput = document.getElementById("customer-name");
 try {
-  var savedContact = JSON.parse(storageGet(CONTACT_KEY) || "null");
+  var savedContact = PS_LOJA ? JSON.parse(storageGet(CONTACT_KEY) || "null") : null;
   if (savedContact && typeof savedContact === "object") {
     if (typeof savedContact.name === "string") customerNameInput.value = savedContact.name;
     /* Versões antigas salvavam também o telefone: regrava só
@@ -3309,14 +3328,16 @@ function openItem(idx, opts) {
   if (perfume && !soldOutAll) chosenSize = current.sizes[0];
   document.getElementById("size-label").textContent = soldOutAll
     ? (current.category === "Bonés" ? "Fechamento" : "Tamanhos") + " · Esgotado"
-    : current.category === "Bonés" ? "Escolha o fechamento" : "Escolha o tamanho";
+    : !PS_LOJA
+      ? (current.category === "Bonés" ? "Fechamentos disponíveis" : "Tamanhos disponíveis")
+      : current.category === "Bonés" ? "Escolha o fechamento" : "Escolha o tamanho";
 
   var row = document.getElementById("size-row");
   row.innerHTML = "";
   (perfume ? [] : current.sizes).forEach(function (s) {
     var soldOut = isSoldOut(current, s);
     var qty = stockOf(current, s);
-    var inCart = cartQtyOf(current, s);
+    var inCart = PS_LOJA ? cartQtyOf(current, s) : 0;
     var remaining = qty - inCart;
     var b = document.createElement("button");
     b.type = "button";
@@ -3361,7 +3382,7 @@ function openItem(idx, opts) {
 }
 
 function syncSheetFav() {
-  if (!current) return;
+  if (!PS_LOJA || !current) return;
   var btn = document.getElementById("sheet-fav-btn");
   var on = isFavorite(current);
   btn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -3638,6 +3659,33 @@ function updateCta() {
   var hint = document.getElementById("hint");
   var blockedActions = document.getElementById("blocked-actions");
   var ready = chosenSize !== null;
+  /* Vendedoras: sem adicionar nem ir pro carrinho — o
+     tamanho só mostra o estoque e o botão único volta pra
+     grade ("Ver outros itens"), sempre liberado. */
+  if (!PS_LOJA) {
+    document.getElementById("continue-btn").disabled = false;
+    document.getElementById("view-cart-btn").disabled = true;
+    blockedActions.hidden = true;
+    if (current && isItemSoldOut(current)) {
+      hint.textContent = "Esse item está esgotado no momento.";
+      hint.className = "hint warn";
+    } else if (ready) {
+      var qtyEstoque = stockOf(current, chosenSize);
+      hint.textContent = (isPerfume(current)
+        ? bottleLabel(current) + " — "
+        : (typeof chosenSize === "number"
+            ? "Tamanho " + chosenSize
+            : chosenSize) + " selecionado ✓ — ") +
+        qtyEstoque + " " + unitWord(qtyEstoque) + " em estoque";
+      hint.className = "hint ok";
+    } else {
+      hint.textContent = current && current.category === "Bonés"
+        ? "Toca num fechamento pra ver o estoque."
+        : "Toca num tamanho pra ver o estoque.";
+      hint.className = "hint";
+    }
+    return;
+  }
   var blocked = ready && current && remainingOf(current, chosenSize) <= 0;
   document.getElementById("continue-btn").disabled = !ready || blocked;
   document.getElementById("view-cart-btn").disabled = !ready || blocked;
@@ -3692,7 +3740,7 @@ function updateCta() {
 }
 
 function addCurrentToCart() {
-  if (!current || chosenSize === null) return false;
+  if (!PS_LOJA || !current || chosenSize === null) return false;
   /* Segunda trava, além dos botões desabilitados: mesmo que
      algo chame daqui, tamanho vendido/esgotado (soldOut) nem
      item+tamanho esgotado na sacola entra de novo ou soma. */
@@ -3731,6 +3779,8 @@ overlay.addEventListener("click", function (e) {
 });
 
 document.getElementById("continue-btn").addEventListener("click", function () {
+  /* Vendedoras: "Ver outros itens" só fecha o detalhe. */
+  if (!PS_LOJA) { closeItem(); return; }
   if (addCurrentToCart()) closeItem();
 });
 document.getElementById("view-cart-btn").addEventListener("click", function () {
@@ -3961,6 +4011,7 @@ function renderCart() {
 }
 
 function syncCart() {
+  if (!PS_LOJA) return;
   updateCartUI();
   renderCart();
   /* Salva depois de renderizar: se o renderCart tirou um cupom
@@ -3969,6 +4020,7 @@ function syncCart() {
 }
 
 function openCart(focusTarget) {
+  if (!PS_LOJA) return;
   cartLastFocus = focusTarget || document.activeElement;
   resetClearConfirm();
   renderCart();

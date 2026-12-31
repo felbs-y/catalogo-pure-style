@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- EXPORTAÇÃO GITHUB PAGES (só arquivos de texto): esta pasta
+<!-- EXPORTAÇÃO GITHUB PAGES — VERSÃO DA LOJA, com compra
+     (sacolinha, cupom, nome opcional e WhatsApp): esta pasta
      inteira é o site — index.html, sw.js, assets/app.js,
      assets/dados.js e fotos/ (manifest.json + parte-*.txt com as
      fotos .webp e fontes .woff2 codificadas em base64, porque a
@@ -7,8 +8,11 @@
      pedidos das fotos e decodifica só a parte necessária, sob
      demanda: a inicial baixa uma parte só, categorias e detalhes
      baixam as suas ao abrir. Gerado por
-     gerar-github-pages-export.py a partir do catálogo oficial;
-     não editar à mão — republicar = gerar de novo e subir tudo. -->
+     gerar-github-pages-export.py a partir do catálogo oficial
+     (versão das vendedoras, sem compra): a mesma base de
+     itens/fotos/tamanhos/preços, com window.PS_LOJA = true
+     ligando a camada de compra. Não editar à mão —
+     republicar = gerar de novo e subir tudo. -->
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
@@ -32,6 +36,19 @@
          troca quando a fonte chega, sem travar a abertura.
          Sem preload de fonte: a rede da abertura fica só pra
          foto do caramelo e pros dois cards. -->
+    <script>
+      /* Chave da versão (31/12/2026): false = vendedoras
+         (só navegar, sem compra); true = loja (sacolinha,
+         cupom, nome opcional e WhatsApp). AQUI fica false;
+         a exportação do GitHub Pages troca pra true ao gerar
+         (gerar-github-pages-export.py). A classe no <html>
+         esconde a camada de compra já na primeira pintura,
+         sem piscar botão nenhum, e o app.js lê a mesma chave
+         pra nem montar estrela de favorito, "Adicionar" etc. */
+      window.PS_LOJA = true;
+      document.documentElement.className +=
+        window.PS_LOJA ? " ps-loja" : " ps-vendedoras";
+    </script>
 
     <script>
       /* GitHub Pages só aceita texto: as fotos moram em base64 em
@@ -485,8 +502,9 @@
          fontes em swap, o caramelo e as capinhas da grade.
          O aplicativo (assets/app.js) só baixa depois que a
          página terminou de abrir, em tempo ocioso — ou na
-         hora, no primeiro toque (cards, busca, favoritos,
-         sacola, banner) ou ao rolar até recentes/feedbacks.
+         hora, no primeiro toque (cards, busca, banner; na
+         loja também favoritos e sacola) ou ao rolar até
+         recentes/feedbacks.
          Os dados dos produtos (assets/dados.js) baixam ainda
          depois, só ao entrar numa categoria, buscar
          etc. (ver ensureData no app.js). Toque dado antes do
@@ -538,7 +556,7 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20261230-7" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
+        s.src = "assets/app.js?v=20261231-1" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
         psAppAttempts++;
         var psAppTimer = setTimeout(function () {
@@ -571,7 +589,8 @@
         document.head.appendChild(s);
       }
       var PS_INTENT = "[data-category]," +
-        "#search-toggle,#fav-open-btn,#cart-open-btn,#logo-home-btn," +
+        "#search-toggle,#logo-home-btn," +
+        (window.PS_LOJA ? "#fav-open-btn,#cart-open-btn," : "") +
         "#hero,#recent-prev,#recent-next,#feedback-prev,#feedback-next";
       /* Filtro Tudo/Masculina/Feminina/Infantil da inicial
          (30/12): só mostra/esconde card de categoria, então
@@ -660,8 +679,9 @@
         /* Contadores de favoritos/sacola pintados já na
            abertura, lendo o que está guardado no aparelho —
            sem baixar dado nenhum. O aplicativo confere e
-           corrige quando os dados chegarem. */
-        try {
+           corrige quando os dados chegarem. Só na loja: na
+           versão das vendedoras não há favorito nem sacola. */
+        if (window.PS_LOJA) try {
           var favs = JSON.parse(
             window.localStorage.getItem("pure-style-favoritos") || "[]");
           if (Array.isArray(favs)) {
@@ -786,6 +806,31 @@
         padding-bottom: calc(104px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       [hidden] { display: none !important; }
+      /* Versão das vendedoras (window.PS_LOJA = false): a
+         camada de compra inteira some — favoritos, carrinho,
+         barra da sacolinha, janelas de compra/favoritos,
+         estrela do card, botões de adicionar/ir pro carrinho
+         no detalhe e o telefone do rodapé (sem caminho pra
+         comprar direto e pular a vendedora). Na loja
+         (ps-loja) nada disto se aplica. */
+      html.ps-vendedoras .fav-open-btn,
+      html.ps-vendedoras .cart-open-btn,
+      html.ps-vendedoras #cart-bar,
+      html.ps-vendedoras #cart-overlay,
+      html.ps-vendedoras #fav-overlay,
+      html.ps-vendedoras .detail-actions,
+      html.ps-vendedoras #blocked-actions,
+      html.ps-vendedoras #view-cart-btn,
+      html.ps-vendedoras .fav-btn,
+      html.ps-vendedoras .ps-loja-only { display: none !important; }
+      /* Sem os botões ao lado, a busca vira a barra inteira. */
+      html.ps-vendedoras .search {
+        flex: 1 1 auto;
+        width: auto;
+        padding: 0 4px 0 6px;
+      }
+      /* No detalhe sobra um botão só: ver outros itens. */
+      html.ps-vendedoras .sheet-actions { grid-template-columns: 1fr; }
       button, input { font: inherit; color: inherit; }
       button { cursor: pointer; }
       img { display: block; max-width: 100%; }
@@ -3085,7 +3130,7 @@
         </div>
         <!-- Atualizar esta data/hora (America/Sao_Paulo) a cada
              edição do catálogo: item novo, preço ou tamanho. -->
-        <p class="last-updated">Última atualização: <time datetime="2026-12-30T19:35-03:00">30/12 às 19h35</time></p>
+        <p class="last-updated">Última atualização: <time datetime="2026-12-31T00:10-03:00">31/12 às 00h10</time></p>
         <!-- Texto de apresentação só na página inicial (Felipe,
              27/12): showProducts esconde pra categoria ficar só
              com filtros e itens, com mais espaço. Feedback e
@@ -3549,7 +3594,9 @@
          página inicial: showProducts esconde, showHome mostra. -->
     <footer id="site-footer">
       <span>Instagram <strong>@puresty_le</strong></span>
-      <span>Atendente Felipe · <strong>(15) 99628-0073</strong></span>
+      <!-- Telefone só na loja: a exportação injeta o número;
+           na versão das vendedoras ele nem vai no código. -->
+      <span class="ps-loja-only">Atendente Felipe · <strong>(15) 99628-0073</strong></span>
       <div class="footer-bio">
         <p>A Pure Style nasceu em um quarto em 2024, com apenas 6 peças e muita vontade de fazer acontecer. Hoje contamos com mais de 1.500 itens em estoque e já vestimos mais de 1.000 clientes e amigos que confiam no nosso trabalho. Trabalhamos com drops limitados, diversas marcas e só produtos de qualidade premium, escolhidos peça por peça pra você montar seu kit com estilo e qualidade.</p>
         <address class="footer-address">📍 Rua Capitão Moraes Nº 901 — Bairro Cotianos, Piedade/SP — 18176-024</address>
@@ -3706,6 +3753,9 @@
         <!-- Rodapé grudado embaixo, sempre visível: botão verde
              com o total e "Copiar mensagem" discreto abaixo. -->
         <div class="cart-footer" id="cart-footer" hidden>
+          <!-- href do WhatsApp só na loja: a exportação injeta o
+               número; aqui fica "#" pra vendedora/cliente dela
+               não extrair o contato e pular a vendedora. -->
           <a class="copy-order-btn" id="wa-order-btn" href="https://wa.me/5515996280073" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>
           <button class="copy-msg-btn" id="copy-order-btn" type="button">Copiar mensagem</button>
           <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
@@ -3759,8 +3809,9 @@
          etc. Editar produto é no dados.js; trocar o ?v= dele
          fica no ensureData do app.js. -->
     <script>
-      document.getElementById("wa-order-btn").addEventListener("click", function () {
-        this.href = "https://wa.me/5515996280073?text=" +
+      /* Só na loja: nas vendedoras o botão nem aparece. */
+      if (window.PS_LOJA) document.getElementById("wa-order-btn").addEventListener("click", function () {
+        this.href = this.href.split("?")[0] + "?text=" +
           encodeURIComponent(document.getElementById("cart-msg-text").textContent);
       });
     </script>
