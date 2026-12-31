@@ -18,7 +18,10 @@
    gerar-github-pages-export.py a partir desta mesma base)
    = compra completa. Item/foto/tamanho/preço mora no
    dados.js e vale pros dois; nunca duplicar regra de
-   compra fora daqui, senão as versões divergem. */
+   compra fora daqui, senão as versões divergem.
+   Vendedoras enxuta (31/12/2026): sem banner/carrossel,
+   recentes nem feedbacks — nada disso monta, passa sozinho
+   ou baixa foto aqui; só categorias e produtos. */
 var PS_LOJA = window.PS_LOJA === true;
 
 /* Antes dos dados chegarem, listas vazias: a capa, o banner
@@ -462,7 +465,10 @@ function prefetchImage(src) {
    antigo ignora o atributo e baixava tudo na abertura — era
    parte do peso no celular fraco. Sem IntersectionObserver
    (navegador muito antigo), carrega tudo de uma vez. */
-var lazyImgs = document.querySelectorAll("img[data-lazy-src]");
+/* Nas vendedoras, só as capas das categorias: os prints de
+   feedback nem entram na fila de download. */
+var lazyImgs = document.querySelectorAll(
+  PS_LOJA ? "img[data-lazy-src]" : ".category-fg[data-lazy-src]");
 function loadLazyImg(img) {
   var src = img.getAttribute("data-lazy-src");
   if (!src) return;
@@ -1882,7 +1888,7 @@ var homeView = document.getElementById("home-view");
 var productsView = document.getElementById("products-view");
 var filterArea = document.getElementById("filter-area");
 var siteFooter = document.getElementById("site-footer");
-var bandDesc = document.getElementById("band-desc");
+var deliveryBanner = document.getElementById("delivery-banner");
 
 function showHome(scroll) {
   view = "home";
@@ -1890,7 +1896,7 @@ function showHome(scroll) {
   productsView.hidden = true;
   filterArea.hidden = true;
   siteFooter.hidden = false;
-  bandDesc.hidden = false;
+  deliveryBanner.hidden = false;
   restartHeroTimer();
   restartRecentTimer();
   if (scroll) window.scrollTo(0, 0);
@@ -1902,7 +1908,7 @@ function showProducts(scroll) {
   productsView.hidden = false;
   filterArea.hidden = false;
   siteFooter.hidden = true;
-  bandDesc.hidden = true;
+  deliveryBanner.hidden = true;
   stopHeroTimer();
   stopRecentTimer();
   if (scroll) {
@@ -2017,6 +2023,7 @@ var heroPaused = false;
 var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function goToSlide(i) {
+  if (!PS_LOJA) return;
   var total = heroSlides.length;
   var next = ((i % total) + total) % total;
   var jump = Math.abs(next - heroIndex) > 1;
@@ -2056,7 +2063,7 @@ function goToSlide(i) {
     else curImg.addEventListener("load", scheduleNext, { once: true });
   }
 }
-Array.prototype.forEach.call(heroSlides, function (slide, di) {
+if (PS_LOJA) Array.prototype.forEach.call(heroSlides, function (slide, di) {
   var dot = document.createElement("button");
   dot.type = "button";
   dot.className = "hero-dot";
@@ -2078,6 +2085,7 @@ function stopHeroTimer() {
    de dados ele não passa sozinho — só no toque/arrastar. */
 var heroAutoplay = false;
 function restartHeroTimer(force) {
+  if (!PS_LOJA) return;
   if (force) heroAutoplay = true;
   stopHeroTimer();
   if (!heroAutoplay || slowNet || view !== "home" || heroPaused || reduceMotion.matches) return;
@@ -2247,6 +2255,7 @@ function stopRecentTimer() {
   if (recentTimer) { clearInterval(recentTimer); recentTimer = null; }
 }
 function restartRecentTimer() {
+  if (!PS_LOJA) return;
   stopRecentTimer();
   if (!recentBuilt || view !== "home" || recentPaused || reduceMotion.matches) return;
   if (recentPageCount() < 2) return;
@@ -2319,7 +2328,10 @@ if (recentDesktop.addEventListener) {
    as folhas das miniaturas) quando a pessoa rola até perto
    dele, pra abertura da página não pagar por ele. Sem
    IntersectionObserver, monta na hora como antes. */
-if (window.IntersectionObserver) {
+if (!PS_LOJA) {
+  /* Vendedoras: sem carrossel de recentes — nada monta nem
+     baixa dados/folhas por causa dele. */
+} else if (window.IntersectionObserver) {
   var recentObserver = new IntersectionObserver(function (entries) {
     if (!entries[0].isIntersecting) return;
     recentObserver.disconnect();
@@ -3117,6 +3129,7 @@ document.getElementById("zoom-next").addEventListener("click", function () {
 /* Prints de feedback não ampliam: só deslizam no carrossel.
    As setas (computador) rolam a fileira. */
 (function () {
+  if (!PS_LOJA) return;
   var track = document.getElementById("feedback-track");
   if (!track) return;
   function scrollFeedbacks(dir) {

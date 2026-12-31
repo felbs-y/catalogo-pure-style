@@ -24,11 +24,6 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0d0f12" />
     <link rel="icon" href="data:," />
-    <!-- Velocidade de abertura: a 1ª foto do banner é o maior
-         elemento da primeira tela, então ela é descoberta e baixada
-         com prioridade máxima, já no tamanho certo pra tela. -->
-    <!-- Sem preload do banner: a foto vem do service
-         worker (sw.js), que busca a parte inicial. -->
     <title>Catálogo Pure Style</title>
     <!-- Fontes do próprio catálogo (assets/fonte-*.woff2, subset
          latin do Google Fonts) com font-display:swap no estilo
@@ -48,6 +43,8 @@
       window.PS_LOJA = true;
       document.documentElement.className +=
         window.PS_LOJA ? " ps-loja" : " ps-vendedoras";
+      /* Sem preload do banner: a foto vem do service
+         worker (sw.js), que busca a parte inicial. */
     </script>
 
     <script>
@@ -556,7 +553,7 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20261231-1" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
+        s.src = "assets/app.js?v=20261231-3" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
         psAppAttempts++;
         var psAppTimer = setTimeout(function () {
@@ -588,10 +585,14 @@
         };
         document.head.appendChild(s);
       }
+      /* Nas vendedoras só categoria, busca e logo chamam o
+         aplicativo — banner/recentes/feedbacks não existem lá. */
       var PS_INTENT = "[data-category]," +
-        "#search-toggle,#logo-home-btn," +
-        (window.PS_LOJA ? "#fav-open-btn,#cart-open-btn," : "") +
-        "#hero,#recent-prev,#recent-next,#feedback-prev,#feedback-next";
+        "#search-toggle,#logo-home-btn" +
+        (window.PS_LOJA
+          ? ",#fav-open-btn,#cart-open-btn,#hero,#recent-prev," +
+            "#recent-next,#feedback-prev,#feedback-next"
+          : "");
       /* Filtro Tudo/Masculina/Feminina/Infantil da inicial
          (30/12): só mostra/esconde card de categoria, então
          funciona na hora, sem baixar aplicativo nem dados —
@@ -658,13 +659,17 @@
       if (/^#[^/]+\/.+/.test(location.hash || "")) psLoadApp();
       /* Depois da abertura completa, em tempo ocioso, o
          aplicativo baixa em segundo plano pra o toque ficar
-         instantâneo. Em economia de dados/2g, não: só no
-         toque ou ao rolar até recentes/feedbacks. */
+         instantâneo — SÓ na loja. Nas vendedoras a abertura é
+         só HTML + logo + capas: o aplicativo (e os dados) só
+         baixam no toque numa categoria/busca ou em link direto
+         de item, pra abrir rápido no celular fraco. Em
+         economia de dados/2g, nem na loja: só no toque ou ao
+         rolar até recentes/feedbacks. */
       var psConn = navigator.connection || {};
       var psSlow = !!psConn.saveData ||
         /(^|-)2g$/.test(psConn.effectiveType || "") ||
         (navigator.deviceMemory && navigator.deviceMemory <= 1);
-      if (!psSlow) {
+      if (window.PS_LOJA && !psSlow) {
         var psIdleLoad = function () {
           if (window.requestIdleCallback) {
             window.requestIdleCallback(psLoadApp, { timeout: 4000 });
@@ -697,19 +702,64 @@
             document.getElementById("cart-count").textContent = n;
           }
         } catch (e) {}
-        /* Rolou até perto dos recentes/feedbacks: aí sim o
-           aplicativo (e, nos recentes, os dados) baixa. */
-        if (window.IntersectionObserver) {
-          var psNear = new IntersectionObserver(function (entries) {
-            if (entries.some(function (en) { return en.isIntersecting; })) {
-              psNear.disconnect();
-              psLoadApp();
-            }
-          }, { rootMargin: "200px 0px" });
-          ["home-recent", "home-feedbacks"].forEach(function (id) {
-            var el = document.getElementById(id);
-            if (el) psNear.observe(el);
-          });
+        if (window.PS_LOJA) {
+          /* Loja: rolou até perto dos recentes/feedbacks, aí
+             sim o aplicativo (e, nos recentes, os dados) baixa. */
+          if (window.IntersectionObserver) {
+            var psNear = new IntersectionObserver(function (entries) {
+              if (entries.some(function (en) { return en.isIntersecting; })) {
+                psNear.disconnect();
+                psLoadApp();
+              }
+            }, { rootMargin: "200px 0px" });
+            ["home-recent", "home-feedbacks"].forEach(function (id) {
+              var el = document.getElementById(id);
+              if (el) psNear.observe(el);
+            });
+          }
+          /* 1ª foto do banner: mora sem src no HTML (nas
+             vendedoras ela nunca baixa); na loja entra já na
+             abertura, aproveitando o preload do <head>. */
+          var psHeroFirst = document.querySelector("img[data-hero-first]");
+          if (psHeroFirst && psHeroFirst.getAttribute("data-src")) {
+            psHeroFirst.sizes =
+              "(min-width: 720px) 840px, calc(100vw - 40px)";
+            psHeroFirst.srcset =
+              psHeroFirst.getAttribute("data-srcset");
+            psHeroFirst.src = psHeroFirst.getAttribute("data-src");
+            psHeroFirst.removeAttribute("data-src");
+            psHeroFirst.removeAttribute("data-srcset");
+          }
+        } else {
+          /* Vendedoras, sem aplicativo na abertura: as capas
+             das categorias que estão sem src entram preguiçosas
+             ao rolar pra perto, só com este observadorzinho.
+             Feedbacks ficam de fora — nem existem nesta versão.
+             Sem IntersectionObserver (navegador muito antigo),
+             as capas entram todas de uma vez. */
+          var psCovers = document.querySelectorAll(
+            ".category-fg[data-lazy-src]");
+          var psLoadCover = function (img) {
+            var src = img.getAttribute("data-lazy-src");
+            if (!src) return;
+            img.removeAttribute("data-lazy-src");
+            img.src = src;
+          };
+          if (window.IntersectionObserver) {
+            var psCoverObs = new IntersectionObserver(
+              function (entries) {
+                entries.forEach(function (en) {
+                  if (!en.isIntersecting) return;
+                  psCoverObs.unobserve(en.target);
+                  psLoadCover(en.target);
+                });
+              }, { rootMargin: "200px 0px" });
+            Array.prototype.forEach.call(psCovers, function (img) {
+              psCoverObs.observe(img);
+            });
+          } else {
+            Array.prototype.forEach.call(psCovers, psLoadCover);
+          }
         }
       });
     </script>
@@ -823,6 +873,41 @@
       html.ps-vendedoras #view-cart-btn,
       html.ps-vendedoras .fav-btn,
       html.ps-vendedoras .ps-loja-only { display: none !important; }
+      /* Vendedoras enxuta (31/12/2026): só categorias e
+         produtos. Banner/carrossel, recentes, feedbacks,
+         biografia/rodapé, selo de
+         atualização, subtítulo das
+         categorias e a linha "qualidade premium · pronta
+         entrega" do detalhe somem — e nem baixam/montam (ver
+         arranque e app.js). Na loja tudo continua como estava. */
+      html.ps-vendedoras #hero,
+      html.ps-vendedoras #home-recent,
+      html.ps-vendedoras #home-feedbacks,
+      html.ps-vendedoras #site-footer,
+      html.ps-vendedoras .last-updated,
+      html.ps-vendedoras .home-sub,
+      html.ps-vendedoras .sheet-quality { display: none !important; }
+      /* Sem banner, as categorias sobem logo abaixo da busca. */
+      html.ps-vendedoras .home-categories { margin-top: 2px; }
+      /* Estática de verdade: nenhuma transição, animação ou
+         rolagem suave, sem desfoque nem sombra pesando na
+         pintura do celular fraco. Categorias e produtos ficam
+         do jeito que estão, só parados. */
+      html.ps-vendedoras *,
+      html.ps-vendedoras *::before,
+      html.ps-vendedoras *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+      }
+      html.ps-vendedoras .toolbar {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      html.ps-vendedoras .category-card,
+      html.ps-vendedoras .card { box-shadow: none; }
+      html.ps-vendedoras .category-card:hover .category-fg,
+      html.ps-vendedoras .category-card:active { transform: none; }
       /* Sem os botões ao lado, a busca vira a barra inteira. */
       html.ps-vendedoras .search {
         flex: 1 1 auto;
@@ -881,20 +966,6 @@
       .band-head {
         min-width: 0;
         text-align: center;
-      }
-      /* Descrição breve logo abaixo do nome da loja, em letras
-         pequenas, ocupando a largura toda da faixa, sem sobra. */
-      .band-desc {
-        margin: 12px 0 0;
-        width: 100%;
-        max-width: none;
-        color: var(--band-ink-2);
-        font-size: 13.5px;
-        line-height: 1.55;
-        text-align: justify;
-        hyphens: auto;
-        -webkit-hyphens: auto;
-        text-wrap: pretty;
       }
       .wordmark {
         font-family: "Anton", "Barlow", sans-serif;
@@ -1262,8 +1333,10 @@
         .hero-dot, .hero-shade, .hero-copy { transition: none; }
       }
 
-      /* Faixa de entrega logo abaixo do banner: fundo escuro igual
-         ao da capa, texto centralizado e bem visível sem poluir. */
+      /* Faixa de entrega no topo da inicial, logo abaixo da
+         logo/nome (31/12/2026): fundo escuro, texto centralizado
+         e bem visível sem poluir. Na categoria ela some
+         (showProducts), igual à frase que ela substituiu. */
       .delivery-banner {
         margin-top: 16px;
         background: #101318;
@@ -2493,7 +2566,6 @@
       .sheet-price { color: var(--price); font-size: 27px; font-weight: 700; margin-top: 4px; }
       .sheet-quality { margin: 6px 0 0; color: var(--ink-2); font-size: 14.5px; font-weight: 600; line-height: 1.4; }
       .sheet-fit { margin: 2px 0 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
-      .band-desc strong { color: var(--band-ink); font-weight: 700; }
       .sheet-label {
         margin-top: 16px;
         font-size: 13px;
@@ -3021,7 +3093,6 @@
         .band { padding: 14px; }
         .band-top { gap: 12px; }
         .logo-wrap { width: 68px; height: 68px; }
-        .band-desc { font-size: 13px; }
         .last-updated { font-size: 11.5px; max-width: 100%; }
         .toolbar { padding: 12px 14px; }
         .fav-open-btn, .cart-open-btn { font-size: 14px; padding: 0 8px; gap: 5px; }
@@ -3128,14 +3199,27 @@
             <h1 class="wordmark">Pure Style</h1>
           </div>
         </div>
+        <!-- Entrega no topo (Felipe, 31/12/2026), logo abaixo
+             da logo/nome, no lugar da frase de apresentação que
+             saiu, nas duas versões: é só texto, não pesa na
+             abertura das vendedoras. -->
+        <div class="delivery-banner" id="delivery-banner">
+          <span class="delivery-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 5h13v11H1z"></path>
+              <path d="M14 9h4l3 3v4h-7z"></path>
+              <circle cx="6" cy="18.5" r="1.8"></circle>
+              <circle cx="17.5" cy="18.5" r="1.8"></circle>
+            </svg>
+          </span>
+          <p>Entregamos em toda a região de <strong>Piedade/SP</strong> e enviamos para <strong>todo o Brasil</strong> 🇧🇷</p>
+        </div>
         <!-- Atualizar esta data/hora (America/Sao_Paulo) a cada
              edição do catálogo: item novo, preço ou tamanho. -->
         <p class="last-updated">Última atualização: <time datetime="2026-12-31T00:10-03:00">31/12 às 00h10</time></p>
-        <!-- Texto de apresentação só na página inicial (Felipe,
-             27/12): showProducts esconde pra categoria ficar só
-             com filtros e itens, com mais espaço. Feedback e
-             biografia já vivem só na inicial (home-view/rodapé). -->
-        <p class="band-desc" id="band-desc"><strong>Todos os produtos são de qualidade premium.</strong> Catálogo demonstrativo do que trabalhamos, em constante atualização — aqui você só escolhe os itens, não finaliza a compra. Monte o pedido no carrinho e envie pelo WhatsApp — se o botão não abrir, copie a mensagem e cole lá, ou tire um print e mande pra gente.</p>
+        <!-- Sem frase de apresentação no topo (Felipe,
+             31/12/2026, nas duas versões): desnecessária —
+             qualidade premium já aparece dentro de cada item. -->
       </div>
     </header>
 
@@ -3301,7 +3385,11 @@
       <div class="hero hero--contain" id="hero" role="region" aria-roledescription="carrossel" aria-label="Banner da Pure Style">
         <div class="hero-track" id="hero-track">
           <figure class="hero-slide hero-slide--contain active">
-            <img data-ps-src="assets/banner-caramelo-vida.webp" data-ps-srcset="assets/banner-caramelo-vida-560.webp 560w, assets/banner-caramelo-vida-720.webp 720w, assets/banner-caramelo-vida.webp 1080w" sizes="(min-width: 720px) 840px, calc(100vw - 40px)" width="1080" height="1132" alt="Cachorro caramelo de óculos escuros e camiseta do Brasil sentado numa cadeira de plástico vermelha ao lado de uma mesinha com cerveja. Texto da arte: O que é a vida? A vida é uma maravilha!" fetchpriority="high" decoding="async" />
+            <!-- Sem src de propósito: nas vendedoras o banner
+                 não existe e a foto nunca baixa; na loja o
+                 arranque liga o src já na abertura (e a
+                 exportação do GitHub devolve o src puro). -->
+            <img data-hero-first data-ps-src="assets/banner-caramelo-vida.webp" data-ps-srcset="assets/banner-caramelo-vida-560.webp 560w, assets/banner-caramelo-vida-720.webp 720w, assets/banner-caramelo-vida.webp 1080w" width="1080" height="1132" alt="Cachorro caramelo de óculos escuros e camiseta do Brasil sentado numa cadeira de plástico vermelha ao lado de uma mesinha com cerveja. Texto da arte: O que é a vida? A vida é uma maravilha!" fetchpriority="high" decoding="async" />
           </figure>
           <figure class="hero-slide">
             <img data-src="assets/ensaio-1.webp" data-srcset="assets/ensaio-1-720.webp 720w, assets/ensaio-1.webp 1080w" width="1080" height="1345" loading="lazy" decoding="async" fetchpriority="low" alt="Ensaio Pure Style: camiseta laranja à noite" style="object-position: 50% 4%" />
@@ -3341,17 +3429,6 @@
         <div class="hero-dots" id="hero-dots"></div>
       </div>
 
-      <div class="delivery-banner">
-        <span class="delivery-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M1 5h13v11H1z"></path>
-            <path d="M14 9h4l3 3v4h-7z"></path>
-            <circle cx="6" cy="18.5" r="1.8"></circle>
-            <circle cx="17.5" cy="18.5" r="1.8"></circle>
-          </svg>
-        </span>
-        <p>Entregamos em toda a região de <strong>Piedade/SP</strong> e enviamos para <strong>todo o Brasil</strong> 🇧🇷</p>
-      </div>
 
       <div class="home-categories" id="home-categories">
         <h2>Categorias</h2>
