@@ -87,9 +87,7 @@ var SWATCH = {
    só tirar a entrada de soldOut que a opção volta; passados os
    7 dias, excluir o tamanho de sizes (e de soldOut) — ou o item
    inteiro, se era o único tamanho. Sem soldOut = tudo
-   disponível. Esgotados atuais: TEN-13 tamanho 41 (separado
-   pra cliente em 23/12/2026; excluir após 30/12/2026 se não
-   voltar) e SUR-01 tamanho P
+   disponível. Esgotados atuais: SUR-01 tamanho P
    (separada pra vendedora Gabi em 28/12/2026; excluir o item
    após 04/01/2027 se não houver estorno/troca) e ACE-11
    tamanho Único (carteira Calvin Klein preta separada pra
@@ -128,10 +126,9 @@ var ITEMS = [
   { id: "inspire-18-preto-branco-prata", code: "TEN-02", brand: "Mizuno", model: "Wave Inspire 18", color: "preto/branco/prata", sizes: [40], img: "assets/tenis/ten-02-1.webp", studio: true },
   { id: "prophecy-x-branco-vermelho-marinho", code: "TEN-03", brand: "Mizuno", model: "Wave Prophecy X", color: "branco/vermelho/marinho", sizes: [42], soldOut: [{ size: 42, since: "2026-12-30" }], img: "assets/tenis/ten-03-1.webp", studio: true },
   { id: "prophecy-14-roxo-rosa", code: "TEN-04", brand: "Mizuno", model: "Wave Prophecy 14", color: "roxo/rosa", sizes: [41], img: "assets/tenis/ten-04-1.webp", studio: true },
-  { id: "prophecy-14-preto-dourado", code: "TEN-05", brand: "Mizuno", model: "Wave Prophecy 14", color: "preto/dourado", sizes: [41], soldOut: [{ size: 41, since: "2026-12-24" }], img: "assets/tenis/ten-05-1.webp", studio: true },
   { id: "prophecy-14-cinza-verde-menta", code: "TEN-06", brand: "Mizuno", model: "Wave Prophecy 14", color: "cinza/verde menta", sizes: [42], soldOut: [{ size: 42, since: "2026-12-29" }], img: "assets/tenis/ten-06-1.webp", studio: true },
   { id: "prophecy-14-marinho-vermelho-prata", code: "TEN-07", brand: "Mizuno", model: "Wave Prophecy 14", color: "marinho/vermelho/prata", sizes: [41], img: "assets/tenis/ten-07-1.webp", studio: true },
-  { id: "prophecy-14-preto", code: "TEN-08", brand: "Mizuno", model: "Wave Prophecy 14", color: "preto", sizes: [39, 41], soldOut: [{ size: 41, since: "2026-12-24" }, { size: 39, since: "2026-12-30" }], img: "assets/tenis/ten-08-1.webp", studio: true },
+  { id: "prophecy-14-preto", code: "TEN-08", brand: "Mizuno", model: "Wave Prophecy 14", color: "preto", sizes: [39], soldOut: [{ size: 39, since: "2026-12-30" }], img: "assets/tenis/ten-08-1.webp", studio: true },
   { id: "prophecy-14-preto-vermelho-verde-agua", code: "TEN-09", brand: "Mizuno", model: "Wave Prophecy 14", color: "preto/vermelho/verde-água", sizes: [40], soldOut: [{ size: 40, since: "2026-12-30" }], img: "assets/tenis/ten-09-1.webp", studio: true },
   { id: "prophecy-14-branco-prata", code: "TEN-10", brand: "Mizuno", model: "Wave Prophecy 14", color: "branco/prata", sizes: [38, 39, 41], soldOut: [{ size: 41, since: "2026-12-26" }], img: "assets/tenis/ten-10-1.webp", studio: true },
   { id: "prophecy-x-preto-verde-neon", code: "TEN-11", brand: "Mizuno", model: "Wave Prophecy X", color: "preto/verde neon", sizes: [43], img: "assets/tenis/ten-11-1.webp", studio: true },
@@ -140,7 +137,7 @@ var ITEMS = [
      foto studio no mesmo padrão dos Mizuno. */
   { id: "air-force-all-black", code: "TEN-12", category: "Tênis", femType: "Tênis", brand: "Nike", model: "Air Force All Black", color: "preto", sizes: [39, 40, 41, 42], price: 230, studio: true,
     imgs: [{ src: "assets/tenis/ten-12-1.webp", label: "" }] },
-  { id: "new-balance-9060-branco-cinza", code: "TEN-13", category: "Tênis", femType: "Tênis", brand: "New Balance", model: "9060", color: "branco/cinza", sizes: [34, 35, 36, 37, 39, 41, 42], stock: { 39: 2 }, soldOut: [{ size: 41, since: "2026-12-23" }, { size: 42, since: "2026-12-30" }], price: 230, studio: true,
+  { id: "new-balance-9060-branco-cinza", code: "TEN-13", category: "Tênis", femType: "Tênis", brand: "New Balance", model: "9060", color: "branco/cinza", sizes: [34, 35, 36, 37, 39, 42], stock: { 39: 2 }, soldOut: [{ size: 42, since: "2026-12-30" }], price: 230, studio: true,
     imgs: [{ src: "assets/tenis/ten-13-1.webp", label: "" }] },
   { id: "new-balance-9060-bordo-cereja", code: "TEN-14", category: "Tênis", femType: "Tênis", brand: "New Balance", model: "9060", color: "bordô cereja", sizes: [37], price: 230, studio: true,
     imgs: [{ src: "assets/tenis/ten-14-1.webp", label: "" }] },
@@ -239,7 +236,7 @@ var ITEMS = [
      R$ 230, tamanhos 37/39/40/43, 1 unidade por tamanho.
      Galeria de 3 fotos (lateral studio é a capa; topo e
      costas inteiras). */
-  { id: "vans-knu-potato-preto-branco", code: "TEN-30", category: "Tênis", femType: "Tênis", brand: "Vans", model: "KNU Potato", color: "preto/branco", sizes: [37, 39, 40, 43], soldOut: [{ size: 37, since: "2026-12-24" }, { size: 40, since: "2026-12-25" }], price: 230, studio: true,
+  { id: "vans-knu-potato-preto-branco", code: "TEN-30", category: "Tênis", femType: "Tênis", brand: "Vans", model: "KNU Potato", color: "preto/branco", sizes: [39, 40, 43], soldOut: [{ size: 40, since: "2026-12-25" }], price: 230, studio: true,
     keywords: "vans knu potato preto branco skate",
     imgs: [
       { src: "assets/tenis/ten-30-1.webp", label: "Lateral" },
