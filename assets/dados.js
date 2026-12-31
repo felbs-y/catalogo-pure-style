@@ -88,29 +88,30 @@ var SWATCH = {
    7 dias, excluir o tamanho de sizes (e de soldOut) — ou o item
    inteiro, se era o único tamanho. Sem soldOut = tudo
    disponível. Esgotados atuais: SUR-01 tamanho P
-   (separada pra vendedora Gabi em 28/12/2026; excluir o item
+   (separada em 28/12/2026; excluir o item
    após 04/01/2027 se não houver estorno/troca) e ACE-11
-   tamanho Único (carteira Calvin Klein preta separada pra
-   vendedora Gabi em 28/12/2026; excluir o item após
-   04/01/2027 se não houver estorno/troca). Separados pra
-   vendedora Gabi em 30/12/2026 (nota aberta, igual ao
-   perfume que já estava): TEN-08 tamanho 39 (único
+   tamanho Único (carteira Calvin Klein preta separada
+   em 28/12/2026; excluir o item após
+   04/01/2027 se não houver estorno/troca). Separados em 30/12/2026: TEN-08 tamanho 39 (único
    restante; excluir o item após 06/01/2027 se não houver
    estorno/troca), TEN-09 tamanho 40 (único; excluir o
    item após 06/01/2027) e PER-21 tamanho 230ml (único;
    excluir o item após 06/01/2027). PER-07 212 VIP Black
-   foi mais 1 pra Gabi em 30/12/2026: estoque 3→2, sem X
+   saiu mais 1 em 30/12/2026: estoque 3→2, sem X
    (o anterior separado continua separado, este é outro).
-   Nova nota da Gabi em 30/12/2026: PER-23 Amber Romance
+   Saída em 30/12/2026: PER-23 Amber Romance
    shimmer 230ml (único; esgotado X, excluir o item após
    06/01/2027 se não houver estorno/troca), PER-24 Ayra
    estoque 3→2, PER-01 212 Sexy Men estoque 2→1 e PER-02
-   Black XS estoque 3→2 (estes três sem X). Saindo pra
-   Gabi em 30/12/2026: TEN-03 Mizuno tamanho 42 (único;
+   Black XS estoque 3→2 (estes três sem X). Saindo em 30/12/2026: TEN-03 Mizuno tamanho 42 (único;
    esgotado X, excluir o item após 06/01/2027 se não
    houver estorno/troca) e TEN-13 New Balance tamanho 42
    (esgotado X, excluir o tamanho após 06/01/2027 se não
-   houver estorno/troca).
+   houver estorno/troca). Vendidas em 31/12/2026: STR-01 tamanho M (único; esgotado
+   X, excluir o item após 07/01/2027 se não houver
+   estorno/troca) e STR-05 tamanho M (único; esgotado X,
+   excluir o item após 07/01/2027 se não houver
+   estorno/troca).
    oldPrice = preço anterior REAL de uma promoção (opcional):
    só entra quando o Felipe mandar a oferta, ex.: price: 199,
    oldPrice: 250. Item em oferta sobe pro topo da categoria e
@@ -278,7 +279,7 @@ var ITEMS = [
      combinados do jeito da Havaianas (37/38, 39/40, 43/44),
      com estoque por tamanho: 37/38 = 1 unidade (regra),
      39/40 = 3 (exceção em stock) e 43/44 = 1 (era 2; saída
-     pra vendedora Ana em 26/12). Lateral é a capa; topo
+     em 26/12). Lateral é a capa; topo
      aparece inteira na galeria. */
   { id: "havaianas-branco", code: "CHI-01", category: "Chinelos", brand: "Havaianas", model: "", color: "branco", sizes: ["37/38", "39/40", "43/44"], stock: { "39/40": 3, "43/44": 1 }, price: 45, square: true,
     imgs: [
@@ -519,14 +520,13 @@ var ITEMS = [
      Perfumes e Cremes. Os três Victoria's Secret shimmer
      230ml são R$ 40, 1 unidade de cada (sem stock); o Ayra
      Primacial 100ml é R$ 25 (stock trava a sacolinha).
-     Em 29/12/2026 foi 1 de cada pra vendedora Gabi:
+     Em 29/12/2026 saiu 1 de cada:
      PER-22 Radiant Berry esgotado (X desde 29/12/2026,
      excluir o item após 05/01/2027 se não voltar) e
      PER-24 Ayra caiu de 4 pra 3 unidades (sem X).
-     Em 30/12/2026 foi 1 PER-21 Secret Charm pra Gabi:
+     Em 30/12/2026 saiu 1 PER-21 Secret Charm:
      esgotado (X desde 30/12/2026, excluir o item após
-     06/01/2027 se não houver estorno/troca). Na nova nota
-     da Gabi em 30/12/2026 foi também 1 PER-23 Amber
+     06/01/2027 se não houver estorno/troca). Em 30/12/2026 saiu também 1 PER-23 Amber
      Romance shimmer: esgotado (X desde 30/12/2026,
      excluir o item após 06/01/2027) e o PER-24 Ayra
      caiu de 3 pra 2 unidades (sem X).
@@ -580,7 +580,7 @@ var ITEMS = [
      "oversized" + estampa; frente é a capa e o verso entra na
      galeria do mesmo item (a Thrasher traz o detalhe da
      estampa no lugar do verso). */
-  { id: "camiseta-coringa-branca", code: "STR-01", category: "Camisetas", shirtModel: "Street", brand: "Chronic", noun: "Camiseta", model: "branca coringa", color: "branco", sizes: ["M"], price: 75, square: true,
+  { id: "camiseta-coringa-branca", code: "STR-01", category: "Camisetas", shirtModel: "Street", brand: "Chronic", noun: "Camiseta", model: "branca coringa", color: "branco", sizes: ["M"], soldOut: [{ size: "M", since: "2026-12-31" }], price: 75, square: true,
     keywords: "streetwear oversized joker palhaco vermelho",
     imgs: [
       { src: "assets/str-01-coringa-branca-frente-cabide.webp", label: "Frente" },
@@ -604,7 +604,7 @@ var ITEMS = [
       { src: "assets/str-04-trip-side-chora-agora-frente.webp", label: "Frente" },
       { src: "assets/str-04-trip-side-chora-agora-verso.webp", label: "Verso" }
     ] },
-  { id: "camiseta-chronic-dragao-branca", code: "STR-05", category: "Camisetas", shirtModel: "Street", brand: "Chronic", noun: "Camiseta", model: "oversized dragão", color: "branco", sizes: ["M"], price: 75, square: true,
+  { id: "camiseta-chronic-dragao-branca", code: "STR-05", category: "Camisetas", shirtModel: "Street", brand: "Chronic", noun: "Camiseta", model: "oversized dragão", color: "branco", sizes: ["M"], soldOut: [{ size: "M", since: "2026-12-31" }], price: 75, square: true,
     keywords: "streetwear dragon yin yang verde",
     imgs: [
       { src: "assets/str-05-chronic-dragao-ensaio.webp", label: "No corpo" },
