@@ -8,8 +8,8 @@ baixam as suas partes ao abrir. Nada baixa tudo na abertura.
 
 - Arquivos: 38 · total 25.4 MiB de texto
 - Abertura (index + sw.js + manifesto + parte inicial):
-  515 KB
-  (299 KB com gzip do Pages)
+  521 KB
+  (301 KB com gzip do Pages)
 - Versão das fotos: 0a3fdaad59e8
 
 Não editar à mão: gerar de novo com `gerar-github-pages-export.py`

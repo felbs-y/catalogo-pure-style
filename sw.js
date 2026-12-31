@@ -16,15 +16,46 @@ var manifestPromise = null;
 var partPromises = {};
 var partOrder = [];
 
+/* Pedido com prazo e nova tentativa: na primeira visita um
+   pedido travado (rede do celular, propagação do Pages) não
+   pode segurar manifesto/parte — e com eles as fotos — pra
+   sempre. Estourou o prazo ou falhou, tenta de novo sozinho. */
+function fetchRetry(url, options) {
+  var attempt = 0;
+  function go() {
+    attempt++;
+    var opts = {};
+    for (var k in options) opts[k] = options[k];
+    var timer = null;
+    if (self.AbortController) {
+      var ctl = new AbortController();
+      opts.signal = ctl.signal;
+      timer = setTimeout(function () { ctl.abort(); }, 15000);
+    }
+    return fetch(url, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("http " + res.status);
+      return res;
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      if (attempt >= 3) throw err;
+      return new Promise(function (r) {
+        setTimeout(r, attempt * 1000);
+      }).then(go);
+    });
+  }
+  return go();
+}
+
 function loadManifest() {
   if (!manifestPromise) {
     manifestPromise = caches.open(CACHE).then(function (cache) {
       return cache.match("fotos/manifest.json").then(function (hit) {
         if (hit) return hit.json();
-        return fetch(new URL("fotos/manifest.json", SCOPE).href,
-                     { cache: "no-cache" }).then(function (res) {
-          if (!res.ok) throw new Error("manifest " + res.status);
-          cache.put("fotos/manifest.json", res.clone());
+        return fetchRetry(new URL("fotos/manifest.json", SCOPE).href,
+                          { cache: "no-cache" }).then(function (res) {
+          cache.put("fotos/manifest.json", res.clone())
+            .catch(function () {});
           return res.json();
         });
       });
@@ -37,13 +68,33 @@ function loadPart(manifest, idx) {
   var name = manifest.partes[idx];
   if (!partPromises[name]) {
     partOrder.push(name);
-    if (partOrder.length > 4) delete partPromises[partOrder.shift()];
-    partPromises[name] = fetch(new URL("fotos/" + name, SCOPE).href)
-      .then(function (res) {
-        if (!res.ok) throw new Error("parte " + res.status);
-        return res.text();
-      })
-      .catch(function (err) { delete partPromises[name]; throw err; });
+    /* Só descarta da memória parte já baixada: descartar uma
+       ainda baixando fazia o próximo pedido baixar a mesma
+       parte de novo em paralelo, disputando a rede. */
+    while (partOrder.length > 4 && partPromises[partOrder[0]] &&
+           partPromises[partOrder[0]].__settled) {
+      delete partPromises[partOrder.shift()];
+    }
+    /* A parte baixada fica no cache local: pedir outra foto
+       dela depois não volta pra rede. */
+    var promise = caches.open(CACHE).then(function (cache) {
+      return cache.match("fotos/" + name).then(function (hit) {
+        if (hit) return hit.text();
+        return fetchRetry(new URL("fotos/" + name, SCOPE).href, {})
+          .then(function (res) {
+            cache.put("fotos/" + name, res.clone())
+              .catch(function () {});
+            return res.text();
+          });
+      });
+    });
+    promise.__settled = false;
+    promise.then(function () { promise.__settled = true; },
+                 function () {
+                   promise.__settled = true;
+                   delete partPromises[name];
+                 });
+    partPromises[name] = promise;
   }
   return partPromises[name];
 }
@@ -56,8 +107,11 @@ function decode(b64) {
 }
 
 self.addEventListener("install", function (event) {
+  /* Assume a página já na primeira visita, sem esperar o
+     manifesto baixar: quem espera o service worker são só as
+     fotos, e o manifesto baixa sob demanda no primeiro pedido
+     de foto (com prazo e nova tentativa). */
   self.skipWaiting();
-  event.waitUntil(loadManifest().catch(function () {}));
 });
 
 self.addEventListener("activate", function (event) {
@@ -96,7 +150,7 @@ self.addEventListener("fetch", function (event) {
               "Content-Type": type,
               "Cache-Control": "public, max-age=600"
             }});
-            cache.put(rel, res.clone());
+            cache.put(rel, res.clone()).catch(function () {});
             return res;
           });
         });

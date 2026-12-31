@@ -37,27 +37,65 @@
       /* GitHub Pages só aceita texto: as fotos moram em base64 em
          fotos/parte-*.txt e o sw.js decodifica sob demanda. Na
          primeira visita o service worker ainda não controla a
-         página, então as fotos da inicial esperam ele assumir
-         (data-ps-src) e o aplicativo só baixa depois disso —
-         senão os pedidos cairiam no 404 do Pages. Nas visitas
-         seguintes ele já controla e nada espera. */
+         página, então SÓ as fotos da inicial esperam ele assumir
+         (data-ps-src) — aplicativo e dados são arquivos de texto
+         de verdade no Pages e baixam sem esperar nada, em
+         paralelo. Foto pedida antes dele assumir cairia no 404
+         do Pages, então a liberação é só com ele no controle
+         (nada de prazo soltando foto pro 404); se alguma foto
+         mesmo assim falhar, ela tenta de novo sozinha quando ele
+         assumir ou logo depois do erro. Nas visitas seguintes
+         ele já controla e nada espera. */
       window.__psSwDone = false;
-      window.__psSwReady = new Promise(function (resolve) {
-        function done() {
-          if (window.__psSwDone) return;
-          window.__psSwDone = true;
-          resolve();
+      var psSwReleased = false;
+      function psBust(url, n) {
+        return url + (url.indexOf("?") === -1 ? "?" : "&") + "ps=" + n;
+      }
+      function psRetryImg(img) {
+        var n = (parseInt(img.getAttribute("data-ps-retry"), 10) || 0) + 1;
+        if (n > 3) return;
+        img.setAttribute("data-ps-retry", String(n));
+        var srcset = img.getAttribute("srcset");
+        if (srcset) {
+          img.srcset = srcset.split(",").map(function (part) {
+            var bits = part.trim().split(/\s+/);
+            bits[0] = psBust(bits[0].replace(/[?&]ps=\d+$/, ""), n);
+            return bits.join(" ");
+          }).join(", ");
         }
-        if (!("serviceWorker" in navigator)) { done(); return; }
-        if (navigator.serviceWorker.controller) { done(); }
-        navigator.serviceWorker.addEventListener(
-          "controllerchange", done);
-        navigator.serviceWorker.register("sw.js").then(function (reg) {
-          if (reg.active && navigator.serviceWorker.controller) done();
-        }).catch(done);
-        setTimeout(done, 6000);
-      });
-      window.__psSwReady.then(function () {
+        var src = img.getAttribute("src");
+        if (src) {
+          img.src = psBust(src.replace(/[?&]ps=\d+$/, ""), n);
+        }
+      }
+      function psFixBrokenImgs() {
+        Array.prototype.forEach.call(
+          document.querySelectorAll("img"), function (img) {
+            var src = img.getAttribute("src") || "";
+            if (img.complete && img.naturalWidth === 0 &&
+                src.indexOf("assets/") !== -1) {
+              psRetryImg(img);
+            }
+          });
+      }
+      /* Foto que falhou com o service worker já no controle
+         (parte que não baixou, 504 passageiro): tenta de novo
+         sozinha, sem a pessoa recarregar a página. */
+      document.addEventListener("error", function (e) {
+        var img = e.target;
+        if (!img || img.tagName !== "IMG") return;
+        var src = img.getAttribute("src") || "";
+        if (src.indexOf("assets/") === -1) return;
+        if (!("serviceWorker" in navigator) ||
+            !navigator.serviceWorker.controller) return;
+        setTimeout(function () {
+          if (img.complete && img.naturalWidth === 0) psRetryImg(img);
+        }, 900);
+      }, true);
+      function psReleaseImgs() {
+        if (psSwReleased) return;
+        psSwReleased = true;
+        window.__psSwDone = true;
         function start() {
           var imgs = document.querySelectorAll("img[data-ps-src]");
           Array.prototype.forEach.call(imgs, function (img) {
@@ -67,6 +105,7 @@
             img.removeAttribute("data-ps-src");
             img.removeAttribute("data-ps-srcset");
           });
+          psFixBrokenImgs();
           /* As fontes da primeira pintura podem ter falhado antes
              do service worker assumir; pede de novo por ele. */
           if (window.FontFace && document.fonts) {
@@ -89,7 +128,27 @@
         if (document.readyState === "loading") {
           document.addEventListener("DOMContentLoaded", start);
         } else { start(); }
-      });
+      }
+      if (!("serviceWorker" in navigator)) {
+        psReleaseImgs();
+      } else {
+        if (navigator.serviceWorker.controller) psReleaseImgs();
+        navigator.serviceWorker.addEventListener(
+          "controllerchange", function () {
+            psReleaseImgs();
+            psFixBrokenImgs();
+          });
+        navigator.serviceWorker.register("sw.js").then(function (reg) {
+          if (reg.active && navigator.serviceWorker.controller) {
+            psReleaseImgs();
+          }
+        }).catch(psReleaseImgs);
+        /* Último recurso: service worker que nunca assume não
+           deixa a capa sem foto pra sempre — libera e, se ele
+           assumir depois, as fotos que deram 404 tentam de novo
+           sozinhas (controllerchange acima). */
+        setTimeout(psReleaseImgs, 15000);
+      }
     </script>
     <script>
       /* Arranque leve (29/12, abertura levava ~10s no celular
@@ -122,13 +181,27 @@
         }
         hint.textContent = text;
       }
-      function psLoadApp() {
-        if (window.__psReady || psAppLoading) return;
-        if (!window.__psSwDone) {
-          window.__psSwReady.then(psLoadApp);
+      var psAppAttempts = 0;
+      var psDataPreloaded = false;
+      function psPreloadData() {
+        if (psDataPreloaded) return;
+        psDataPreloaded = true;
+        var conn = navigator.connection || {};
+        if (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "")) {
           return;
         }
+        /* Dados baixando em paralelo com o aplicativo: entrar
+           numa categoria não espera aplicativo E dados em fila. */
+        var link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "script";
+        link.href = "assets/dados.js?v=20261230-3";
+        document.head.appendChild(link);
+      }
+      function psLoadApp() {
+        if (window.__psReady || psAppLoading) return;
         psAppLoading = true;
+        psPreloadData();
         /* Nova tentativa depois de uma falha: o aviso de erro
            volta a ser "carregando" (só se ele já estiver na
            tela — o download em tempo ocioso não cria aviso). */
@@ -136,9 +209,24 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20261230-6";
+        s.src = "assets/app.js?v=20261230-6" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
+        psAppAttempts++;
+        var psAppTimer = setTimeout(function () {
+          if (window.__psReady) return;
+          s.onerror();
+        }, 15000);
+        s.onload = function () { clearTimeout(psAppTimer); };
         s.onerror = function () {
+          clearTimeout(psAppTimer);
+          if (window.__psReady) return;
+          /* Falhou ou travou: tenta de novo sozinho (o toque
+             guardado continua valendo), sem recarregar. */
+          if (psAppAttempts < 3) {
+            psAppLoading = false;
+            setTimeout(psLoadApp, psAppAttempts * 1000);
+            return;
+          }
           psAppLoading = false;
           if (window.__psHintTimer) clearTimeout(window.__psHintTimer);
           window.__psHintTimer = null;

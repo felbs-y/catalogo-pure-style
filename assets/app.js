@@ -25,10 +25,21 @@ function ensureData(cb) {
   if (cb) dataQueue.push(cb);
   if (dataLoading) return;
   dataLoading = true;
+  loadDataAttempt(1);
+}
+var dataAttempts = 0;
+function loadDataAttempt(attempt) {
+  dataAttempts = attempt;
   var s = document.createElement("script");
-  s.src = "assets/dados.js?v=20261230-3";
+  s.src = "assets/dados.js?v=20261230-3" + (attempt > 1 ? "&r=" + attempt : "");
   s.async = true;
+  if ("fetchPriority" in s) s.fetchPriority = "high";
+  var dataTimer = setTimeout(function () {
+    if (!dataReady) s.onerror();
+  }, 12000);
   s.onload = function () {
+    clearTimeout(dataTimer);
+    if (dataReady) return;
     dataLoading = false;
     dataReady = true;
     initData();
@@ -37,6 +48,16 @@ function ensureData(cb) {
     queue.forEach(function (fn) { fn(); });
   };
   s.onerror = function () {
+    clearTimeout(dataTimer);
+    if (dataReady) return;
+    /* Falhou ou travou: tenta de novo sozinho, sem recarregar
+       a página e sem perder o toque que pediu a categoria. */
+    if (dataAttempts < 4) {
+      setTimeout(function () {
+        loadDataAttempt(dataAttempts + 1);
+      }, dataAttempts * 1000);
+      return;
+    }
     dataLoading = false;
     /* Aviso sempre visível: sem ele, dados que não baixam
        (ex.: cópia hospedada sem a pasta assets/) deixavam a
@@ -53,6 +74,10 @@ function ensureData(cb) {
       }
     }
     if (hint) hint.textContent = "Não carregou agora — confere a internet e toca de novo.";
+    var rc = document.getElementById("result-count");
+    if (rc && /Carregando produtos/.test(rc.textContent)) {
+      rc.innerHTML = "<strong>Não carregou agora</strong> — confere a internet e toca na categoria de novo.";
+    }
   };
   document.head.appendChild(s);
 }
