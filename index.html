@@ -41,12 +41,28 @@
          (data-ps-src) — aplicativo e dados são arquivos de texto
          de verdade no Pages e baixam sem esperar nada, em
          paralelo. Foto pedida antes dele assumir cairia no 404
-         do Pages, então a liberação é só com ele no controle
-         (nada de prazo soltando foto pro 404); se alguma foto
-         mesmo assim falhar, ela tenta de novo sozinha quando ele
-         assumir ou logo depois do erro. Nas visitas seguintes
-         ele já controla e nada espera. */
+         do Pages, então a liberação é só com ele no controle;
+         se alguma foto mesmo assim falhar, ela tenta de novo
+         sozinha quando ele assumir ou logo depois do erro. Nas
+         visitas seguintes ele já controla e nada espera.
+
+         NAVEGADOR ANTIGO / SEM SERVICE WORKER (celular fraco,
+         WebView de aplicativo de mensagem, Chrome/Samsung bem
+         velho): sem service worker, TODA foto e fonte cairia no
+         404 do Pages, porque os arquivos .webp/.woff2 não
+         existem no repositório — a página abria vazia/em branco
+         (relato do celular do pai do Felipe, 30/12). Nesses
+         casos quem decodifica é a própria página
+         (psPhotoFallback): baixa o manifesto e só as partes das
+         fotos que estão na tela, via XMLHttpRequest, e troca o
+         src de cada foto pelo conteúdo decodificado — inclusive
+         as fotos que o aplicativo monta depois (grade, detalhe,
+         zoom), vigiadas por MutationObserver/intervalo. Se nem
+         isso funcionar, aparece um aviso visível com botão pro
+         WhatsApp em vez de página em branco. Tudo aqui é ES5:
+         nada de sintaxe moderna que navegador antigo não lê. */
       window.__psSwDone = false;
+      window.__psPhotoFallback = false;
       var psSwReleased = false;
       function psBust(url, n) {
         return url + (url.indexOf("?") === -1 ? "?" : "&") + "ps=" + n;
@@ -80,13 +96,15 @@
       }
       /* Foto que falhou com o service worker já no controle
          (parte que não baixou, 504 passageiro): tenta de novo
-         sozinha, sem a pessoa recarregar a página. */
+         sozinha, sem a pessoa recarregar a página. No modo sem
+         service worker quem cuida é o psPhotoFallback. */
       document.addEventListener("error", function (e) {
         var img = e.target;
         if (!img || img.tagName !== "IMG") return;
         var src = img.getAttribute("src") || "";
         if (src.indexOf("assets/") === -1) return;
-        if (!("serviceWorker" in navigator) ||
+        if (window.__psPhotoFallback) return;
+        if (!navigator.serviceWorker ||
             !navigator.serviceWorker.controller) return;
         setTimeout(function () {
           if (img.complete && img.naturalWidth === 0) psRetryImg(img);
@@ -129,25 +147,336 @@
           document.addEventListener("DOMContentLoaded", start);
         } else { start(); }
       }
-      if (!("serviceWorker" in navigator)) {
-        psReleaseImgs();
+
+      /* Aviso visível em vez de página em branco: estilos inline
+         com cor fixa, pra aparecer mesmo se o CSS principal não
+         for entendido pelo navegador antigo. */
+      function psShowFallbackBanner(text) {
+        function show() {
+          if (!document.body ||
+              document.getElementById("ps-fallback")) return;
+          var box = document.createElement("div");
+          box.id = "ps-fallback";
+          box.setAttribute("style",
+            "background:#33270d;color:#ffcf6b;padding:14px 44px 14px 16px;" +
+            "font:15px/1.45 sans-serif;text-align:center;position:relative;" +
+            "z-index:9999");
+          var span = document.createElement("span");
+          span.textContent = text + " ";
+          box.appendChild(span);
+          var link = document.createElement("a");
+          link.href = "https://wa.me/5515996280073";
+          link.textContent = "Chamar a Pure Style no WhatsApp";
+          link.setAttribute("style",
+            "color:#3ecf7c;font-weight:bold;text-decoration:underline");
+          box.appendChild(link);
+          var close = document.createElement("button");
+          close.type = "button";
+          close.textContent = "✕";
+          close.setAttribute("aria-label", "Fechar aviso");
+          close.setAttribute("style",
+            "position:absolute;top:6px;right:8px;background:none;" +
+            "border:0;color:#ffcf6b;font-size:18px;padding:6px");
+          close.onclick = function () {
+            if (box.parentNode) box.parentNode.removeChild(box);
+          };
+          box.appendChild(close);
+          document.body.insertBefore(box, document.body.firstChild);
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", show);
+        } else { show(); }
+      }
+
+      /* Navegador tão antigo que nem WebP mostra: o texto, os
+         preços e a sacolinha continuam funcionando, mas avisa
+         em vez de deixar os espaços das fotos vazios em
+         silêncio. */
+      (function psWebpCheck() {
+        try {
+          var probe = new Image();
+          probe.onload = function () {
+            if (!probe.naturalWidth) psWebpWarn();
+          };
+          probe.onerror = psWebpWarn;
+          probe.src = "data:image/webp;base64," +
+            "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=";
+        } catch (e) {}
+        function psWebpWarn() {
+          psShowFallbackBanner(
+            "Seu navegador é antigo e pode não mostrar as fotos " +
+            "do catálogo. Atualiza o Chrome se der — ou chama a " +
+            "gente que mandamos as fotos:");
+        }
+      })();
+
+      /* Vigia da página em branco: se a inicial não tiver altura
+         visível poucos segundos depois de abrir, mostra o aviso
+         com o WhatsApp em vez de deixar a tela vazia. */
+      document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(function () {
+          var home = document.getElementById("home-view");
+          var text = document.body ?
+            (document.body.textContent || "").replace(/\s+/g, "") : "";
+          if (!home || home.offsetHeight === 0 || text.length < 50) {
+            psShowFallbackBanner(
+              "O catálogo não abriu direito neste navegador. " +
+              "Tenta atualizar o Chrome ou abrir em outro " +
+              "navegador — ou chama a gente:");
+          }
+        }, 4000);
+      });
+
+      /* ---- decodificador de fotos sem service worker ---- */
+      var psFbManifest = null;
+      var psFbManifestCbs = null;
+      var psFbParts = {};
+      var psFbPartOrder = [];
+      var psFbPartCbs = {};
+      var psFbUrls = {};
+      var psFbPending = {};
+
+      function psFbXhr(url, cb) {
+        var attempt = 0;
+        function go() {
+          attempt++;
+          var settled = false;
+          var xhr = new XMLHttpRequest();
+          xhr.open("GET", url, true);
+          try { xhr.timeout = 20000; } catch (e) {}
+          function fail(err) {
+            if (settled) return;
+            settled = true;
+            if (attempt < 3) setTimeout(go, attempt * 1000);
+            else cb(err);
+          }
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4 || settled) return;
+            if (xhr.status >= 200 && xhr.status < 300) {
+              settled = true;
+              cb(null, xhr.responseText);
+            } else {
+              fail(new Error("http " + xhr.status));
+            }
+          };
+          /* onerror/ontimeout podem vir junto do readyState 4:
+             a trava acima garante um callback só por tentativa. */
+          xhr.onerror = function () { fail(new Error("rede")); };
+          xhr.ontimeout = function () { fail(new Error("prazo")); };
+          xhr.send();
+        }
+        go();
+      }
+
+      function psFbLoadManifest(cb) {
+        if (psFbManifest) { cb(null, psFbManifest); return; }
+        if (psFbManifestCbs) { psFbManifestCbs.push(cb); return; }
+        psFbManifestCbs = [cb];
+        psFbXhr("fotos/manifest.json", function (err, text) {
+          var cbs = psFbManifestCbs;
+          psFbManifestCbs = null;
+          if (!err) {
+            try { psFbManifest = JSON.parse(text); }
+            catch (e) { err = e; }
+          }
+          cbs.forEach(function (fn) { fn(err, psFbManifest); });
+        });
+      }
+
+      function psFbLoadPart(name, cb) {
+        if (psFbParts[name]) { cb(null, psFbParts[name]); return; }
+        if (psFbPartCbs[name]) { psFbPartCbs[name].push(cb); return; }
+        psFbPartCbs[name] = [cb];
+        psFbXhr("fotos/" + name, function (err, text) {
+          var cbs = psFbPartCbs[name];
+          delete psFbPartCbs[name];
+          if (!err) {
+            psFbParts[name] = text;
+            psFbPartOrder.push(name);
+            /* Memória do celular fraco: guarda poucas partes. */
+            while (psFbPartOrder.length > 4) {
+              delete psFbParts[psFbPartOrder.shift()];
+            }
+          }
+          cbs.forEach(function (fn) { fn(err, text); });
+        });
+      }
+
+      /* rel = "assets/...webp" -> URL exibível (blob quando dá,
+         data: quando não dá), reaproveitada entre fotos iguais
+         (a folha de miniaturas aparece em vários cards). */
+      function psFbResolve(rel, cb) {
+        if (psFbUrls[rel]) { cb(null, psFbUrls[rel]); return; }
+        if (psFbPending[rel]) { psFbPending[rel].push(cb); return; }
+        psFbPending[rel] = [cb];
+        function done(err, url) {
+          var cbs = psFbPending[rel];
+          delete psFbPending[rel];
+          if (!err) psFbUrls[rel] = url;
+          cbs.forEach(function (fn) { fn(err, url); });
+        }
+        psFbLoadManifest(function (err, manifest) {
+          if (err) { done(err); return; }
+          var entry = manifest.arquivos[rel];
+          if (!entry) { done(new Error("sem foto " + rel)); return; }
+          psFbLoadPart(manifest.partes[entry[0]],
+            function (err2, text) {
+              if (err2) { done(err2); return; }
+              var b64 = text.substr(entry[1], entry[2]);
+              var type = rel.slice(-5) === "woff2"
+                ? "font/woff2" : "image/webp";
+              var url = null;
+              try {
+                if (window.Blob && window.URL &&
+                    URL.createObjectURL && window.atob) {
+                  var bin = atob(b64);
+                  var bytes = new Uint8Array(bin.length);
+                  for (var i = 0; i < bin.length; i++) {
+                    bytes[i] = bin.charCodeAt(i);
+                  }
+                  url = URL.createObjectURL(
+                    new Blob([bytes], { type: type }));
+                }
+              } catch (e) { url = null; }
+              if (!url) url = "data:" + type + ";base64," + b64;
+              done(null, url);
+            });
+        });
+      }
+
+      function psFbScan() {
+        if (!document.querySelectorAll) return;
+        var imgs = document.querySelectorAll("img");
+        Array.prototype.forEach.call(imgs, function (img) {
+          var rel = img.getAttribute("data-ps-src") ||
+                    img.getAttribute("src") || "";
+          rel = rel.split("?")[0];
+          if (!/^assets\/.+\.(webp|woff2)$/.test(rel)) return;
+          if (img.getAttribute("data-ps-fb") === rel) return;
+          var fails = parseInt(
+            img.getAttribute("data-ps-fb-fails"), 10) || 0;
+          if (fails >= 3) return;
+          img.setAttribute("data-ps-fb", rel);
+          img.removeAttribute("data-ps-src");
+          img.removeAttribute("data-ps-srcset");
+          /* srcset apontando pro 404 do Pages ganharia do src
+             decodificado; tira ele neste modo. */
+          if ((img.getAttribute("srcset") || "")
+                .indexOf("assets/") !== -1) {
+            img.removeAttribute("srcset");
+          }
+          psFbResolve(rel, function (err, url) {
+            if (err) {
+              img.removeAttribute("data-ps-fb");
+              img.setAttribute("data-ps-fb-fails",
+                               String(fails + 1));
+              return;
+            }
+            /* Só troca se a foto pedida continua sendo esta
+               (o aplicativo pode ter trocado o src no meio, ou
+               o onerror da miniatura já trocou pra foto cheia —
+               nesse caso a próxima varredura decodifica a nova). */
+            var cur = (img.getAttribute("src") || "").split("?")[0];
+            if (img.getAttribute("data-ps-fb") === rel &&
+                (!cur || cur === rel)) {
+              img.src = url;
+            } else if (img.getAttribute("data-ps-fb") === rel) {
+              img.removeAttribute("data-ps-fb");
+            }
+          });
+        });
+      }
+
+      function psPhotoFallback() {
+        if (window.__psPhotoFallback) return;
+        window.__psPhotoFallback = true;
+        psSwReleased = true;
+        window.__psSwDone = true;
+        function start() {
+          psFbLoadManifest(function (err) {
+            if (err) {
+              psShowFallbackBanner(
+                "Não carregou as fotos agora — confere a " +
+                "internet e recarrega a página, ou chama a gente:");
+              return;
+            }
+            psFbScan();
+            /* Fontes decodificadas também, quando o navegador
+               sabe registrar fonte por script; sem isso vale a
+               fonte do aparelho, sem travar nada. */
+            if (window.FontFace && document.fonts) {
+              [["Anton", 400, "assets/fonte-anton.woff2"],
+               ["Barlow", 400, "assets/fonte-barlow-400.woff2"],
+               ["Barlow", 500, "assets/fonte-barlow-500.woff2"],
+               ["Barlow", 600, "assets/fonte-barlow-600.woff2"],
+               ["Barlow", 700, "assets/fonte-barlow-700.woff2"]
+              ].forEach(function (f) {
+                psFbResolve(f[2], function (err2, url) {
+                  if (err2) return;
+                  try {
+                    var face = new FontFace(f[0], "url(" + url + ")",
+                                            { weight: String(f[1]) });
+                    face.load().then(function (loaded) {
+                      document.fonts.add(loaded);
+                    }).catch(function () {});
+                  } catch (e) {}
+                });
+              });
+            }
+          });
+          /* Fotos que o aplicativo monta depois (grade, detalhe,
+             zoom, ensaios do banner): vigia e decodifica. */
+          if (window.MutationObserver && document.body) {
+            var queued = false;
+            var observer = new MutationObserver(function () {
+              if (queued) return;
+              queued = true;
+              setTimeout(function () {
+                queued = false;
+                psFbScan();
+              }, 60);
+            });
+            observer.observe(document.body, {
+              childList: true, subtree: true,
+              attributes: true, attributeFilter: ["src", "srcset"]
+            });
+          }
+          setInterval(psFbScan, 900);
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", start);
+        } else { start(); }
+      }
+
+      if (!navigator.serviceWorker) {
+        /* Sem service worker (navegador antigo/WebView; alguns
+           expõem a propriedade vazia): a página decodifica as
+           fotos sozinha. */
+        psPhotoFallback();
       } else {
         if (navigator.serviceWorker.controller) psReleaseImgs();
         navigator.serviceWorker.addEventListener(
           "controllerchange", function () {
+            if (window.__psPhotoFallback) return;
             psReleaseImgs();
             psFixBrokenImgs();
           });
-        navigator.serviceWorker.register("sw.js").then(function (reg) {
-          if (reg.active && navigator.serviceWorker.controller) {
-            psReleaseImgs();
-          }
-        }).catch(psReleaseImgs);
-        /* Último recurso: service worker que nunca assume não
-           deixa a capa sem foto pra sempre — libera e, se ele
-           assumir depois, as fotos que deram 404 tentam de novo
-           sozinhas (controllerchange acima). */
-        setTimeout(psReleaseImgs, 15000);
+        try {
+          navigator.serviceWorker.register("sw.js").then(function (reg) {
+            if (reg.active && navigator.serviceWorker.controller) {
+              psReleaseImgs();
+            }
+          }).catch(function () { psPhotoFallback(); });
+        } catch (e) {
+          psPhotoFallback();
+        }
+        /* Service worker que nunca assume (registro travado,
+           navegador que finge suportar): em vez de liberar as
+           fotos pro 404 ou esperar pra sempre, a página assume
+           a decodificação. */
+        setTimeout(function () {
+          if (!psSwReleased) psPhotoFallback();
+        }, 8000);
       }
     </script>
     <script>
@@ -314,7 +643,8 @@
          toque ou ao rolar até recentes/feedbacks. */
       var psConn = navigator.connection || {};
       var psSlow = !!psConn.saveData ||
-        /(^|-)2g$/.test(psConn.effectiveType || "");
+        /(^|-)2g$/.test(psConn.effectiveType || "") ||
+        (navigator.deviceMemory && navigator.deviceMemory <= 1);
       if (!psSlow) {
         var psIdleLoad = function () {
           if (window.requestIdleCallback) {
@@ -2713,6 +3043,43 @@
         .promo-apply-btn { padding: 10px 13px; font-size: 14.5px; }
         .checkout-step { font-size: 13.5px; padding: 9px; }
         footer { font-size: 13.5px; padding-left: 14px; padding-right: 14px; }
+      }
+    </style>
+    <style>
+      /* Compatibilidade com navegador antigo (só exportação):
+         fundo e texto com cor fixa, sem depender de variável
+         CSS; o resto só entra onde o recurso não existe. */
+      html, body { background: #0d0f12; color: #f0f2f5; }
+      .band { background: #05070a; color: #f5f6f8; }
+      @supports not (background: color-mix(in srgb, red 50%, transparent)) {
+        .toolbar { background: #11151b; }
+      }
+      @supports not (overflow-x: clip) {
+        html, body { overflow-x: hidden; }
+      }
+      @supports not (font-size: clamp(1px, 1vw, 2px)) {
+        .wordmark { font-size: 38px; }
+        .hero-copy h2 { font-size: 30px; }
+        .home-categories h2, .home-recent h2 { font-size: 28px; }
+        .category-name { font-size: 20px; }
+        .sheet-name, .cart-title { font-size: 26px; }
+      }
+      @supports not (aspect-ratio: 1) {
+        .hero { height: 118vw; max-height: 78vh; }
+        .category-media { min-height: 100px; }
+        .card-photo, .sheet-photo { min-height: 150px; }
+        .feedback-card { min-height: 280px; }
+      }
+      @supports not (height: 1dvh) {
+        .hero { max-height: 78vh; }
+        .sheet { max-height: 94vh; }
+      }
+      @supports not (display: grid) {
+        .category-grid, .grid, .recent-page { display: block; }
+        .category-card { width: 100%; margin: 0 0 12px; }
+        .grid .card, .recent-page .card { margin: 0 0 12px; }
+        .toolbar-inner { display: block; }
+        .toolbar-top { margin-bottom: 10px; }
       }
     </style>
   </head>

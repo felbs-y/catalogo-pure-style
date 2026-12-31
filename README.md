@@ -5,11 +5,15 @@ GitHub recusa foto binária): as fotos e fontes vão codificadas em
 base64 em `fotos/parte-*.txt` e o `sw.js` decodifica sob demanda —
 a página inicial baixa uma parte só; cada categoria e cada detalhe
 baixam as suas partes ao abrir. Nada baixa tudo na abertura.
+Navegador antigo/sem service worker (celular fraco, WebView):
+a própria página decodifica as fotos das partes (fallback no
+index.html) e, se nem isso der, mostra aviso com WhatsApp em
+vez de página em branco.
 
 - Arquivos: 38 · total 25.4 MiB de texto
 - Abertura (index + sw.js + manifesto + parte inicial):
-  521 KB
-  (301 KB com gzip do Pages)
+  535 KB
+  (304 KB com gzip do Pages)
 - Versão das fotos: 0a3fdaad59e8
 
 Não editar à mão: gerar de novo com `gerar-github-pages-export.py`
