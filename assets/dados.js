@@ -111,6 +111,12 @@ var SWATCH = {
    X, excluir o item após 07/01/2027 se não houver
    estorno/troca) e STR-05 tamanho M (único; esgotado X,
    excluir o item após 07/01/2027 se não houver
+   estorno/troca). Também em 31/12/2026: TEN-12 tamanho 42
+   (esgotado X, excluir o tamanho após 07/01/2027 se não
+   houver estorno/troca), SUR-13 tamanho XG1 (único;
+   esgotado X, excluir o item após 07/01/2027 se não houver
+   estorno/troca) e SUR-14 tamanho XG1 (único; esgotado X,
+   excluir o item após 07/01/2027 se não houver
    estorno/troca).
    oldPrice = preço anterior REAL de uma promoção (opcional):
    só entra quando o Felipe mandar a oferta, ex.: price: 199,
@@ -136,7 +142,7 @@ var ITEMS = [
 
   /* Lote 2 de tênis (22/12): Nike, New Balance e Vans a R$ 230,
      foto studio no mesmo padrão dos Mizuno. */
-  { id: "air-force-all-black", code: "TEN-12", category: "Tênis", femType: "Tênis", brand: "Nike", model: "Air Force All Black", color: "preto", sizes: [39, 40, 41, 42], price: 230, studio: true,
+  { id: "air-force-all-black", code: "TEN-12", category: "Tênis", femType: "Tênis", brand: "Nike", model: "Air Force All Black", color: "preto", sizes: [39, 40, 41, 42], soldOut: [{ size: 42, since: "2026-12-31" }], price: 230, studio: true,
     imgs: [{ src: "assets/tenis/ten-12-1.webp", label: "" }] },
   { id: "new-balance-9060-branco-cinza", code: "TEN-13", category: "Tênis", femType: "Tênis", brand: "New Balance", model: "9060", color: "branco/cinza", sizes: [34, 35, 36, 37, 39, 42], stock: { 39: 2 }, soldOut: [{ size: 42, since: "2026-12-30" }], price: 230, studio: true,
     imgs: [{ src: "assets/tenis/ten-13-1.webp", label: "" }] },
@@ -1163,13 +1169,13 @@ var ITEMS = [
       { src: "assets/sur-12-quiksilver-branca-frente.webp", label: "Frente" },
       { src: "assets/sur-12-quiksilver-branca-detalhe.webp", label: "Detalhe da estampa" }
     ] },
-  { id: "camiseta-surf-quiksilver-vermelha-xg1", code: "SUR-13", category: "Camisetas", shirtModel: "Surf", brand: "Quiksilver", noun: "Camiseta", model: "surf vermelha logo preto", color: "vermelho/preto", sizes: ["XG1"], price: 65, square: true,
+  { id: "camiseta-surf-quiksilver-vermelha-xg1", code: "SUR-13", category: "Camisetas", shirtModel: "Surf", brand: "Quiksilver", noun: "Camiseta", model: "surf vermelha logo preto", color: "vermelho/preto", sizes: ["XG1"], soldOut: [{ size: "XG1", since: "2026-12-31" }], price: 65, square: true,
     keywords: "surf quiksilver vermelha logo preto peito plus size",
     imgs: [
       { src: "assets/sur-13-quiksilver-vermelha-frente.webp", label: "Frente" },
       { src: "assets/sur-13-quiksilver-vermelha-detalhe.webp", label: "Detalhe da estampa" }
     ] },
-  { id: "camiseta-surf-nike-cinza-xg1", code: "SUR-14", category: "Camisetas", shirtModel: "Surf", brand: "Nike", noun: "Camiseta", model: "surf cinza Just Do It", color: "cinza", sizes: ["XG1"], price: 65, square: true,
+  { id: "camiseta-surf-nike-cinza-xg1", code: "SUR-14", category: "Camisetas", shirtModel: "Surf", brand: "Nike", noun: "Camiseta", model: "surf cinza Just Do It", color: "cinza", sizes: ["XG1"], soldOut: [{ size: "XG1", since: "2026-12-31" }], price: 65, square: true,
     keywords: "surf nike cinza just do it nike sb costas plus size",
     imgs: [
       { src: "assets/sur-14-nike-cinza-frente.webp", label: "Frente" },

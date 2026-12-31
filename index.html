@@ -539,7 +539,7 @@
         var link = document.createElement("link");
         link.rel = "preload";
         link.as = "script";
-        link.href = "assets/dados.js?v=20261231-2";
+        link.href = "assets/dados.js?v=20261231-3";
         document.head.appendChild(link);
       }
       function psLoadApp() {
@@ -553,7 +553,7 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20261231-6" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
+        s.src = "assets/app.js?v=20261231-7" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
         psAppAttempts++;
         var psAppTimer = setTimeout(function () {
