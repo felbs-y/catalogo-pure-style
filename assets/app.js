@@ -280,6 +280,11 @@ function unitWord(n) {
 function money(v) {
   return "R$ " + v.toFixed(2).replace(".", ",");
 }
+/* Preço curto da mensagem e do botão verde: sem ",00" quando
+   é valor redondo (R$ 250); com centavos, igual ao money. */
+function moneyShort(v) {
+  return Number.isInteger(v) ? "R$ " + v : money(v);
+}
 function norm(s) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
@@ -2809,46 +2814,30 @@ function onContactInput() {
 }
 customerNameInput.addEventListener("input", onContactInput);
 
+/* Mensagem curta do pedido (aprovada pelo Felipe em
+   30/12/2026): uma linha por item, quantidade/subtotal só
+   quando é mais de 1, cupom e nome curtos quando houver. */
 function cartMessage() {
-  var lines = ["Olá! Vi no catálogo da Pure Style e quero comprar:", ""];
-  cart.forEach(function (entry, idx) {
+  var lines = ["Olá! Quero comprar:"];
+  cart.forEach(function (entry) {
     var item = findItem(entry.id);
     if (!item) return;
-    lines.push((idx + 1) + ") [" + item.code + "] " + fullName(item) +
-      (isPerfume(item) ? "" : " — " + item.color));
-    lines.push((item.category === "Bonés" ? "Fechamento: "
-      : isPerfume(item) ? "Frasco: " : "Tamanho: ") + entry.size + " · Quantidade: " + entry.qty);
-    if (hasOffer(item)) {
-      lines.push(
-        "Preço: de " + money(item.oldPrice) + " por " + money(item.price) + " cada" +
-        " · Subtotal: " + money(item.price * entry.qty) +
-        " (economia de " + money((item.oldPrice - item.price) * entry.qty) +
-        "; já em promoção, cupom não se aplica)"
-      );
-    } else {
-      lines.push(
-        "Preço: " + money(item.price) + " cada · Subtotal: " + money(item.price * entry.qty)
-      );
-    }
-    lines.push("");
+    var line = "[" + item.code + "] " + fullName(item) +
+      (isPerfume(item) ? "" : " " + item.color) +
+      " · " + entry.size + " · ";
+    line += entry.qty > 1
+      ? entry.qty + "× " + moneyShort(item.price) +
+        " = " + moneyShort(item.price * entry.qty)
+      : moneyShort(item.price);
+    lines.push(line);
   });
-  var savings = cartOfferSavings();
   var coupon = cartCouponDiscount();
-  if (coupon > 0 || savings > 0) {
-    lines.push("Subtotal: " + money(cartSubtotalValue()));
-  }
-  if (savings > 0) {
-    lines.push("Economia nas ofertas: " + money(savings));
-  }
   if (coupon > 0 && appliedPromo) {
-    lines.push(promoLabel(appliedPromo) + ": −" + money(coupon) +
-      (cartHasOfferItems()
-        ? " (aplicado só nos itens sem promoção; item em oferta já está pelo preço promocional)"
-        : ""));
+    lines.push(promoLabel(appliedPromo) + ": −" + moneyShort(coupon));
   }
-  lines.push("Total do pedido: " + money(cartTotalValue()));
   if (customerName()) lines.push("Nome: " + customerName());
-  lines.push(cartCount() === 1 ? "Ainda está disponível?" : "Ainda estão disponíveis?");
+  lines.push("Total: " + moneyShort(cartTotalValue()) + ". " +
+    (cartCount() === 1 ? "Ainda está disponível?" : "Ainda estão disponíveis?"));
   return lines.join("\n");
 }
 
@@ -2909,6 +2898,11 @@ function copyText(text, done) {
     try {
       var node = document.getElementById("cart-msg-text");
       if (!node || !node.textContent) return false;
+      /* A prévia vive escondida na aba enxuta: mostra antes de
+         selecionar, senão a seleção não pega. Copiou, esconde
+         de novo; não copiou, fica visível já selecionada. */
+      var preview = document.getElementById("cart-msg-preview");
+      if (preview) preview.classList.add("show");
       var range = document.createRange();
       range.selectNodeContents(node);
       var sel = window.getSelection();
@@ -2916,6 +2910,7 @@ function copyText(text, done) {
       sel.addRange(range);
       if (document.execCommand("copy")) {
         sel.removeAllRanges();
+        if (preview) preview.classList.remove("show");
         return true;
       }
       return false;
@@ -3804,12 +3799,14 @@ function renderCart() {
   var copyBtn = document.getElementById("copy-order-btn");
   var feedback = document.getElementById("copy-feedback");
 
-  copyBtn.textContent = "Copiar mensagem do pedido";
+  copyBtn.textContent = "Copiar mensagem";
   feedback.textContent = "";
   feedback.className = "copy-feedback";
   list.innerHTML = "";
   emptyBox.hidden = cart.length > 0;
   content.hidden = cart.length === 0;
+  document.getElementById("cart-footer").hidden = cart.length === 0;
+  document.getElementById("cart-msg-preview").classList.remove("show");
 
   /* Cupom que deixou de valer (tirou item, caiu do mínimo)
      sai sozinho com aviso, sem travar a sacola. */
@@ -3820,35 +3817,36 @@ function renderCart() {
       promoNote = "O cupom " + String(appliedPromo.code).toUpperCase() +
         " saiu do pedido: " + recheck.reason;
       appliedPromo = null;
+      promoOpen = true; /* abre a área do cupom pra pessoa ver o aviso */
     }
   }
-  if (!cart.length) appliedPromo = null;
+  if (!cart.length) { appliedPromo = null; promoOpen = false; }
   var coupon = cartCouponDiscount();
-  var savings = cartOfferSavings();
+  syncPromoUI();
   document.getElementById("promo-row").hidden = !!appliedPromo;
+  document.getElementById("promo-note").hidden = !!appliedPromo;
   document.getElementById("promo-applied").hidden = !appliedPromo;
   if (appliedPromo) {
     document.getElementById("promo-applied-text").textContent =
-      promoLabel(appliedPromo) + " aplicado · −" + money(coupon) +
-      (cartHasOfferItems() ? " · só nos itens sem promoção" : "");
+      promoLabel(appliedPromo) + " aplicado · −" + moneyShort(coupon);
   }
   var promoFeedback = document.getElementById("promo-feedback");
   if (promoNote) {
     promoFeedback.textContent = promoNote;
     promoFeedback.className = "promo-feedback";
   }
-  document.getElementById("cart-subtotal-row").hidden = !(coupon > 0 || savings > 0);
+  /* Subtotal e desconto só aparecem quando há cupom; sem
+     desconto, o total do botão verde já diz tudo. */
+  document.getElementById("cart-subtotal-row").hidden = coupon <= 0;
   document.getElementById("cart-subtotal").textContent = money(cartSubtotalValue());
-  document.getElementById("cart-savings-row").hidden = savings <= 0;
-  document.getElementById("cart-savings").textContent = money(savings);
   document.getElementById("cart-coupon-row").hidden = coupon <= 0;
   if (appliedPromo) {
     document.getElementById("cart-coupon-label").textContent =
-      promoLabel(appliedPromo) +
-      (cartHasOfferItems() ? " (só itens sem promoção)" : "") + ":";
+      promoLabel(appliedPromo) + ":";
   }
-  document.getElementById("cart-coupon-value").textContent = "−" + money(coupon);
-  document.getElementById("cart-total").textContent = money(cartTotalValue());
+  document.getElementById("cart-coupon-value").textContent = "−" + moneyShort(coupon);
+  document.getElementById("wa-order-btn").textContent =
+    "Enviar pedido no WhatsApp · " + moneyShort(cartTotalValue());
   document.getElementById("cart-msg-text").textContent =
     cart.length ? cartMessage() : "";
 
@@ -3893,16 +3891,9 @@ function renderCart() {
 
     var meta = document.createElement("span");
     meta.className = "cart-item-meta";
-    meta.textContent = item.code + " · " + (item.brand ? item.brand + " · " : "") +
-      (isPerfume(item)
-        ? "frasco de " + entry.size
-        : item.color + " · " + sizeNoun(item) + " " + entry.size) +
-      " · " + priceText(item) + " cada" +
-      (hasOffer(item)
-        ? " · economia de " + money((item.oldPrice - item.price) * entry.qty) +
-          " · já em promoção (cupom não se aplica)"
-        : "") +
-      " · estoque: " + stockOf(item, entry.size) + " un.";
+    meta.textContent = isPerfume(item)
+      ? "frasco de " + entry.size
+      : item.color + " · " + sizeNoun(item) + " " + entry.size;
     info.appendChild(meta);
 
     var controls = document.createElement("div");
@@ -3947,17 +3938,6 @@ function renderCart() {
     qtyControl.appendChild(qtyValue);
     qtyControl.appendChild(plus);
     controls.appendChild(qtyControl);
-
-    if (atLimit) {
-      var limitNote = document.createElement("span");
-      limitNote.className = "cart-stock-limit";
-      limitNote.textContent = "Limite do estoque atingido · só temos " + stock + " " +
-        unitWord(stock) +
-        (item.category === "Bonés" || item.category === "Óculos" ||
-          item.category === "Perfumes e Cremes"
-          ? " desse modelo" : " nesse tamanho");
-      controls.appendChild(limitNote);
-    }
 
     controls.appendChild(makeButton(
       "remove-btn",
@@ -4020,6 +4000,21 @@ cartOverlay.addEventListener("click", function (e) {
   if (e.target === cartOverlay) closeCart();
 });
 
+/* Cupom escondido: a área só abre ao tocar em "Tenho cupom"
+   (ou quando já há cupom aplicado/aviso pra mostrar). */
+var promoOpen = false;
+function syncPromoUI() {
+  var toggle = document.getElementById("promo-toggle");
+  toggle.hidden = !!appliedPromo;
+  toggle.setAttribute("aria-expanded", promoOpen ? "true" : "false");
+  document.getElementById("promo-form").hidden = !(promoOpen || appliedPromo);
+}
+document.getElementById("promo-toggle").addEventListener("click", function () {
+  promoOpen = !promoOpen;
+  syncPromoUI();
+  if (promoOpen) document.getElementById("promo-input").focus();
+});
+
 document.getElementById("promo-form").addEventListener("submit", function (e) {
   e.preventDefault();
   var input = document.getElementById("promo-input");
@@ -4046,14 +4041,16 @@ document.getElementById("promo-form").addEventListener("submit", function (e) {
   appliedPromo = promo;
   input.value = "";
   syncCart();
-  feedback.textContent = "Cupom aplicado ✓ Desconto de " + money(check.discount) +
-    (check.excludedOfferValue > 0
-      ? " nos itens sem promoção. Item em oferta fica pelo preço promocional, sem desconto extra."
-      : " no total.");
+  /* A linha "Cupom ... aplicado" já confirma; sem texto
+     duplicado na aba enxuta. */
+  feedback.textContent = check.excludedOfferValue > 0
+    ? "Item em oferta ficou pelo preço promocional, sem desconto extra."
+    : "";
   feedback.className = "promo-feedback ok";
 });
 document.getElementById("promo-remove-btn").addEventListener("click", function () {
   appliedPromo = null;
+  promoOpen = true;
   syncCart();
   var feedback = document.getElementById("promo-feedback");
   feedback.textContent = "Código removido.";
@@ -4094,8 +4091,8 @@ document.getElementById("copy-order-btn").addEventListener("click", function () 
   copyText(cartMessage(), function (ok) {
     btn.textContent = ok ? "Mensagem copiada ✓" : "Não consegui copiar";
     feedback.textContent = ok
-      ? "Mensagem copiada ✓ Agora cole no WhatsApp de quem te mandou este link e envie."
-      : "Não consegui copiar automaticamente. A mensagem acima ficou selecionada: toque e segure nela e escolha Copiar.";
+      ? "Mensagem copiada ✓ Cole no WhatsApp e envie."
+      : "Não consegui copiar. Toque e segure na mensagem abaixo e escolha Copiar.";
     feedback.className = ok ? "copy-feedback ok" : "copy-feedback";
   });
 });

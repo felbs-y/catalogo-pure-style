@@ -538,7 +538,7 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20261230-6" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
+        s.src = "assets/app.js?v=20261230-7" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
         psAppAttempts++;
         var psAppTimer = setTimeout(function () {
@@ -1979,6 +1979,8 @@
       .fav-btn[aria-pressed="true"] svg { fill: #ffc21c; stroke: #ffc21c; }
       .fav-btn:focus-visible, .fav-open-btn:focus-visible, .detail-action-btn:focus-visible,
       .promo-apply-btn:focus-visible, .promo-remove-btn:focus-visible,
+      .promo-toggle:focus-visible, .copy-msg-btn:focus-visible,
+      .clear-cart-btn:focus-visible,
       .suggest-card:focus-visible {
         outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
         outline-offset: 2px;
@@ -2063,9 +2065,17 @@
         white-space: nowrap;
       }
       .suggest-price { color: var(--price); font-weight: 700; font-size: 16.5px; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 2px 7px; align-items: baseline; }
-      /* Código promocional na sacola. */
-      .promo-box { margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); padding: 13px 15px; }
-      .promo-label { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 9px; }
+      /* Sacolinha enxuta: cupom escondido atrás do "Tenho
+         cupom" (abre ao tocar) e nome opcional discreto, sem
+         caixinha nem texto explicativo ocupando a aba. */
+      .promo-wrap { margin-top: 10px; }
+      .promo-toggle {
+        border: 0; background: none; color: var(--ink-2);
+        font-size: 15px; font-weight: 600;
+        text-decoration: underline; text-underline-offset: 3px;
+        padding: 8px 2px; min-height: 44px;
+      }
+      .promo-box { margin: 2px 0 6px; }
       .promo-row { display: flex; gap: 9px; min-width: 0; }
       .promo-input {
         flex: 1;
@@ -2073,7 +2083,8 @@
         min-height: 48px;
         border: 1px solid var(--line);
         border-radius: 12px;
-        background: var(--surface);
+        background: var(--surface-2);
+        color: var(--ink);
         padding: 10px 13px;
         font-size: 16px;
         font-weight: 700;
@@ -2092,10 +2103,11 @@
         font-weight: 700;
         font-size: 15.5px;
       }
-      .promo-note { margin: 0 0 10px; color: var(--ink-2); font-size: 14px; line-height: 1.4; }
-      .promo-feedback { min-height: 22px; margin: 8px 0 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
+      .promo-note { margin: 8px 0 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.4; }
+      .promo-feedback { margin: 8px 0 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
+      .promo-feedback:empty { display: none; }
       .promo-feedback.ok { color: var(--price); font-weight: 600; }
-      .promo-applied { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+      .promo-applied { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
       .promo-applied strong { color: var(--price); }
       .promo-remove-btn {
         border: 0; background: none; color: var(--ink-2);
@@ -2103,27 +2115,24 @@
         text-decoration: underline; text-underline-offset: 3px;
         padding: 8px 2px; min-height: 40px;
       }
-      /* Nome opcional na sacolinha, antes de copiar a
-         mensagem: sem preencher, finaliza do mesmo jeito. */
-      .contact-box { margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); padding: 13px 15px; }
-      .contact-title { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
-      .contact-note { margin: 6px 0 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
-      .contact-grid { display: grid; gap: 12px; }
-      .contact-field { display: grid; gap: 6px; min-width: 0; }
-      .contact-field label { font-size: 14.5px; font-weight: 600; }
+      /* Nome opcional discreto: só o rótulo pequeno e o campo. */
+      .contact-box { margin-top: 8px; display: grid; gap: 6px; }
+      .contact-box label { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
       .contact-input {
         width: 100%;
         min-width: 0;
         min-height: 48px;
         border: 1px solid var(--line);
         border-radius: 12px;
-        background: var(--surface);
+        background: var(--surface-2);
+        color: var(--ink);
         padding: 10px 13px;
         font-size: 16px;
       }
       .contact-input::placeholder { color: var(--ink-2); }
       .contact-input:focus { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); border-color: var(--accent); }
-      /* Linhas de valores da sacola: subtotal, economia, cupom, total. */
+      /* Linhas de valores da sacola: só subtotal e cupom,
+         quando há desconto (o total vai no botão verde). */
       .cart-sum-row {
         display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
         padding-top: 10px; font-size: 16px; color: var(--ink-2);
@@ -2554,17 +2563,13 @@
         outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
         outline-offset: 2px;
       }
-      /* No carrinho, o + desabilitado ganha o motivo por escrito. */
-      .cart-stock-limit {
-        flex-basis: 100%;
-        color: var(--warn);
-        font-size: 13.5px;
-        font-weight: 700;
-        line-height: 1.35;
-      }
+      /* Prévia da mensagem: escondida na aba enxuta; só
+         aparece se copiar falhar, pra copiar segurando o dedo. */
       .msg-preview {
         display: none;
         margin-top: 12px;
+        max-height: 30dvh;
+        overflow-y: auto;
         background: var(--surface-2);
         border: 1px solid var(--line);
         border-radius: 14px;
@@ -2593,24 +2598,6 @@
         font-weight: 600;
         padding: 10px 12px;
       }
-      /* Texto explicativo no topo da finalização da sacolinha
-         (Felipe, 24/12/2026): por extenso, na largura toda, pra
-         ocupar poucas linhas e a pessoa entender como finalizar
-         antes do cupom, do nome opcional e de copiar. */
-      .checkout-note {
-        width: 100%;
-        margin: 16px 0 0;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: var(--surface-2);
-        padding: 12px 14px;
-        text-align: left;
-        color: var(--ink-2);
-        font-size: 14.5px;
-        line-height: 1.45;
-      }
-      .checkout-note strong { color: var(--ink); white-space: nowrap; }
-
       /* ---------- carrinho ---------- */
       /* Detalhe do produto: só duas opções depois do tamanho —
          continuar comprando ou ir direto pro carrinho. */
@@ -2640,11 +2627,23 @@
         padding: 14px 18px;
         text-align: center;
       }
-      .detail-btn-secondary {
-        background: var(--surface);
-        color: var(--ink);
-        border-color: var(--ink-2);
+      /* Depois de escolher o tamanho, os dois botões ficam
+         bem visíveis (Felipe, 30/12): ir pro carrinho em
+         verde chamativo e continuar comprando no azul forte
+         do tema, os dois com texto legível. Antes de escolher,
+         seguem cinza desabilitado (regra abaixo). */
+      .detail-btn-primary {
+        background: var(--price);
+        border-color: var(--price);
+        color: var(--badge-ink);
       }
+      .detail-btn-primary:hover { background: #55dd8d; border-color: #55dd8d; }
+      .detail-btn-secondary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .detail-btn-secondary:hover { background: #7296ff; border-color: #7296ff; }
       .detail-btn:disabled {
         border-color: var(--line);
         background: var(--surface-2);
@@ -2683,7 +2682,28 @@
         padding: 12px 16px;
         white-space: nowrap;
       }
-      .cart-sheet { max-width: 680px; }
+      /* Aba enxuta: a lista rola e o rodapé com o botão verde
+         fica grudado embaixo, sempre visível. */
+      .cart-sheet {
+        max-width: 680px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding-bottom: 0;
+      }
+      .cart-sheet .sheet-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding-bottom: 18px;
+      }
+      .cart-footer {
+        flex: none;
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+        padding: 14px 22px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .cart-footer[hidden] { display: none; }
       .cart-head {
         display: flex;
         align-items: flex-start;
@@ -2730,16 +2750,16 @@
       .cart-list { margin-top: 8px; }
       .cart-item {
         display: grid;
-        grid-template-columns: 82px minmax(0, 1fr) auto;
-        gap: 13px;
+        grid-template-columns: 64px minmax(0, 1fr) auto;
+        gap: 12px;
         align-items: start;
-        padding: 15px 0;
+        padding: 12px 0;
         border-bottom: 1px solid var(--line);
       }
       .cart-thumb {
         display: block;
         position: relative;
-        width: 82px;
+        width: 64px;
         aspect-ratio: 3 / 2;
         overflow: hidden;
         border-radius: 10px;
@@ -2754,7 +2774,7 @@
       .cart-item-info { min-width: 0; display: grid; gap: 3px; }
       .cart-item-name {
         font-family: "Anton", "Barlow", sans-serif;
-        font-size: 21px;
+        font-size: 18px;
         font-weight: 400;
         letter-spacing: 0.02em;
         line-height: 1.05;
@@ -2766,8 +2786,8 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 8px 12px;
-        margin-top: 8px;
+        gap: 6px 12px;
+        margin-top: 6px;
       }
       .qty-control {
         display: inline-flex;
@@ -2809,95 +2829,61 @@
         white-space: nowrap;
         padding-top: 2px;
       }
-      .cart-total-row {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 18px 0 4px;
-        font-size: 19px;
-        font-weight: 700;
-      }
-      .cart-total-row strong { color: var(--price); font-size: 25px; white-space: nowrap; }
-      .checkout-steps {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-        margin-top: 16px;
-      }
-      .checkout-step {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        background: var(--surface-2);
-        padding: 10px;
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.25;
-      }
-      .step-number {
-        flex: none;
-        display: grid;
-        place-items: center;
-        width: 25px;
-        height: 25px;
-        border-radius: 50%;
-        background: var(--primary-bg);
-        color: var(--primary-ink);
-        font-size: 13px;
-        font-weight: 800;
-      }
       .cart-msg, #cart-msg-text {
         user-select: text;
         -webkit-user-select: text;
         -webkit-touch-callout: default;
         overflow-wrap: anywhere;
       }
-      .copy-order-btn { margin-top: 14px; }
-      /* Botão direto de WhatsApp (link): verde do WhatsApp,
-         sem sublinhado; o copiar continua logo abaixo como
-         reserva, caso a moldura do link bloqueie a abertura. */
+      /* Botão verde grudado no rodapé, com o total nele;
+         "Copiar mensagem" discreto logo abaixo, de reserva. */
       #wa-order-btn {
+        margin-top: 0;
         background: var(--wa);
         border-color: var(--wa);
         color: #fff;
+        font-size: 17px;
         text-decoration: none;
         cursor: pointer;
       }
       #wa-order-btn:hover { background: var(--wa-hover); }
+      .copy-msg-btn {
+        display: block;
+        margin: 2px auto 0;
+        border: 0; background: none; color: var(--ink-2);
+        font-size: 14.5px; font-weight: 600;
+        text-decoration: underline; text-underline-offset: 3px;
+        padding: 10px 14px; min-height: 44px;
+      }
       .copy-feedback {
-        min-height: 23px;
-        margin: 10px 0 0;
+        margin: 4px 0 0;
         text-align: center;
         color: var(--ink-2);
-        font-size: 15px;
+        font-size: 14.5px;
+        line-height: 1.4;
       }
+      .copy-feedback:empty { display: none; }
       .copy-feedback.ok { color: var(--price); font-weight: 600; }
-      /* Esvaziar sacolinha: fica na parte inferior da sacolinha,
-         depois do pedido, pra não fazer a pessoa desistir da
-         compra — mas bem visível, vermelho e na largura toda,
-         pra quem colocou algo sem querer achar fácil. */
-      .clear-cart-wrap { margin-top: 22px; }
+      /* Esvaziar sacolinha discreto no fim da lista, sem
+         competir com o botão verde; a confirmação segue. */
+      .clear-cart-wrap { margin-top: 16px; text-align: center; }
       .clear-cart-btn {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 9px;
-        width: 100%;
-        min-height: 54px;
-        padding: 13px 18px;
-        border: 1.5px solid var(--soldout);
-        border-radius: 13px;
-        background: rgba(255, 112, 112, 0.17);
+        gap: 7px;
+        min-height: 44px;
+        padding: 9px 14px;
+        border: 0;
+        background: none;
         color: #ffa3a3;
-        font-size: 17px;
-        font-weight: 800;
+        font-size: 14.5px;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
         cursor: pointer;
       }
       .clear-cart-btn[hidden] { display: none; }
-      .clear-cart-btn:active { background: rgba(255, 112, 112, 0.24); }
       .clear-cart-btn svg { flex: none; }
       .clear-confirm {
         border: 1.5px solid var(--soldout);
@@ -2980,7 +2966,6 @@
         .cart-thumb { width: 64px; }
         .cart-item-name { font-size: 20px; }
         .cart-line-total { font-size: 15.5px; }
-        .checkout-steps { grid-template-columns: 1fr; }
         .sheet-actions { grid-template-columns: 1fr; }
       }
 
@@ -3026,6 +3011,8 @@
         .size-row { gap: 10px; }
         .size-btn { min-width: 56px; min-height: 52px; padding: 10px 14px; font-size: 17px; }
         .detail-btn, .copy-order-btn { font-size: 16.5px; padding: 13px 14px; }
+        #wa-order-btn { font-size: 15.5px; }
+        .cart-footer { padding-left: 16px; padding-right: 16px; }
         .detail-action-btn { font-size: 14.5px; padding: 9px 14px; }
         .suggest-name { font-size: 17px; overflow-wrap: break-word; }
         .suggest-price { font-size: 15.5px; }
@@ -3038,10 +3025,7 @@
         .cart-item-name { font-size: 18px; }
         .cart-item-meta { font-size: 13.5px; }
         .cart-line-total { font-size: 15px; }
-        .cart-total-row { font-size: 17px; gap: 10px; }
-        .cart-total-row strong { font-size: 22px; }
         .promo-apply-btn { padding: 10px 13px; font-size: 14.5px; }
-        .checkout-step { font-size: 13.5px; padding: 9px; }
         footer { font-size: 13.5px; padding-left: 14px; padding-right: 14px; }
       }
     </style>
@@ -3623,7 +3607,7 @@
           </div>
           <div class="sheet-actions">
             <button class="detail-btn detail-btn-secondary" id="continue-btn" type="button" disabled>Continuar comprando</button>
-            <button class="detail-btn" id="view-cart-btn" type="button" disabled>
+            <button class="detail-btn detail-btn-primary" id="view-cart-btn" type="button" disabled>
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="9" cy="21" r="1"></circle>
                 <circle cx="20" cy="21" r="1"></circle>
@@ -3654,86 +3638,53 @@
       <div class="sheet cart-sheet" role="dialog" aria-modal="true" aria-labelledby="cart-title">
         <div class="sheet-body">
           <div class="cart-head">
-            <div>
-              <p class="card-brand" style="margin:0">Pure Style</p>
-              <h2 class="cart-title" id="cart-title">Seu carrinho</h2>
-              <p class="saved-note">Sua sacolinha fica salva neste aparelho — pode fechar e voltar depois que ela continua aqui.</p>
-            </div>
+            <h2 class="cart-title" id="cart-title">Seu carrinho</h2>
             <button class="close-btn cart-close-btn" id="cart-close-btn" type="button" aria-label="Fechar carrinho">✕</button>
           </div>
 
           <div class="cart-empty" id="cart-empty">
             <p>Seu carrinho está vazio</p>
-            <span>Toque num item, escolha o tamanho e adicione ao carrinho. Você pode escolher vários antes de finalizar.</span>
-            <br />
             <button class="copy-btn" id="cart-empty-continue" type="button">Escolher itens</button>
           </div>
 
           <div id="cart-content" hidden>
             <div class="cart-list" id="cart-list"></div>
 
-            <p class="checkout-note">Toque em <strong>Enviar pedido no WhatsApp</strong> pra mandar o pedido direto pra loja. Se o botão não abrir no seu aparelho, copie a mensagem do pedido e cole no WhatsApp de quem te mandou este link — ou chame a loja no <strong>(15) 99628-0073</strong>.</p>
-
-            <form class="promo-box" id="promo-form">
-              <label class="promo-label" for="promo-input">Código promocional</label>
-              <p class="promo-note">O cupom vale só pros itens sem promoção — item que já está em oferta entra pelo preço promocional, sem desconto extra.</p>
-              <div class="promo-row" id="promo-row">
-                <input class="promo-input" id="promo-input" type="text" placeholder="Tem um código?" autocomplete="off" autocapitalize="characters" spellcheck="false" />
-                <button class="promo-apply-btn" id="promo-apply-btn" type="submit">Aplicar</button>
-              </div>
-              <div class="promo-applied" id="promo-applied" hidden>
-                <strong id="promo-applied-text"></strong>
-                <button class="promo-remove-btn" id="promo-remove-btn" type="button">Remover código</button>
-              </div>
-              <p class="promo-feedback" id="promo-feedback" aria-live="polite"></p>
-            </form>
-
             <div class="cart-sum-row" id="cart-subtotal-row" hidden>
               <span>Subtotal</span>
               <strong id="cart-subtotal">R$ 0,00</strong>
-            </div>
-            <div class="cart-sum-row discount" id="cart-savings-row" hidden>
-              <span>Economia nas ofertas</span>
-              <strong id="cart-savings">R$ 0,00</strong>
             </div>
             <div class="cart-sum-row discount" id="cart-coupon-row" hidden>
               <span id="cart-coupon-label">Cupom</span>
               <strong id="cart-coupon-value">− R$ 0,00</strong>
             </div>
-            <div class="cart-total-row">
-              <span>Total do pedido</span>
-              <strong id="cart-total">R$ 0,00</strong>
+
+            <!-- Cupom escondido: só abre ao tocar em "Tenho cupom"
+                 (ou quando já está aplicado). -->
+            <div class="promo-wrap">
+              <button class="promo-toggle" id="promo-toggle" type="button" aria-expanded="false" aria-controls="promo-form">Tenho cupom</button>
+              <form class="promo-box" id="promo-form" hidden>
+                <div class="promo-row" id="promo-row">
+                  <input class="promo-input" id="promo-input" type="text" placeholder="Código do cupom" aria-label="Código do cupom" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+                  <button class="promo-apply-btn" id="promo-apply-btn" type="submit">Aplicar</button>
+                </div>
+                <div class="promo-applied" id="promo-applied" hidden>
+                  <strong id="promo-applied-text"></strong>
+                  <button class="promo-remove-btn" id="promo-remove-btn" type="button">Remover</button>
+                </div>
+                <p class="promo-note" id="promo-note">Vale só nos itens sem promoção.</p>
+                <p class="promo-feedback" id="promo-feedback" aria-live="polite"></p>
+              </form>
             </div>
 
             <div class="contact-box">
-              <span class="contact-title">Seu nome</span>
-              <p class="contact-note">Se preencher, vai junto na mensagem do pedido. Fica salvo neste aparelho pra próxima vez — pode apagar quando quiser.</p>
-              <div class="contact-grid">
-                <div class="contact-field">
-                  <label for="customer-name">Seu nome (opcional)</label>
-                  <input class="contact-input" id="customer-name" type="text" placeholder="Como a gente te chama?" autocomplete="name" maxlength="60" />
-                </div>
-              </div>
+              <label for="customer-name">Seu nome (opcional)</label>
+              <input class="contact-input" id="customer-name" type="text" placeholder="Como a gente te chama?" autocomplete="name" maxlength="60" />
             </div>
-
-            <div class="checkout-steps" aria-label="Como finalizar pelo WhatsApp">
-              <div class="checkout-step"><span class="step-number">1</span><span>Confira os itens do pedido</span></div>
-              <div class="checkout-step"><span class="step-number">2</span><span>Envie o pedido pelo WhatsApp</span></div>
-              <div class="checkout-step"><span class="step-number">3</span><span>Se não abrir, copie a mensagem e cole lá</span></div>
-            </div>
-
-            <div class="msg-preview cart-msg show">
-              <span class="msg-tag">Mensagem do pedido</span>
-              <span id="cart-msg-text"></span>
-            </div>
-
-            <a class="copy-order-btn" id="wa-order-btn" href="https://wa.me/5515996280073" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>
-            <button class="copy-order-btn" id="copy-order-btn" type="button">Copiar mensagem do pedido</button>
-            <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
 
             <div class="clear-cart-wrap">
               <button class="clear-cart-btn" id="clear-cart-btn" type="button" aria-expanded="false" aria-controls="clear-confirm">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 6h18"></path>
                   <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
                   <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
@@ -3749,6 +3700,18 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Rodapé grudado embaixo, sempre visível: botão verde
+             com o total e "Copiar mensagem" discreto abaixo. -->
+        <div class="cart-footer" id="cart-footer" hidden>
+          <a class="copy-order-btn" id="wa-order-btn" href="https://wa.me/5515996280073" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>
+          <button class="copy-msg-btn" id="copy-order-btn" type="button">Copiar mensagem</button>
+          <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
+          <div class="msg-preview cart-msg" id="cart-msg-preview">
+            <span class="msg-tag">Mensagem do pedido</span>
+            <span id="cart-msg-text"></span>
           </div>
         </div>
       </div>
