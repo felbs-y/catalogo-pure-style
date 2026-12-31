@@ -1601,6 +1601,23 @@
         .category-fg { transition: none; }
         .category-card:hover .category-fg { transform: none; }
       }
+      /* Computador (Felipe, 31/12/2026), site da loja no
+         GitHub: abrindo a página já abre nas categorias —
+         elas sobem pra frente do banner, que desce pra
+         depois delas (recentes e feedbacks seguem no fim).
+         Escolheu a categoria, a aba "Categorias" de cima
+         some: sobra o botão "Página inicial" pra voltar e
+         escolher outra, e os filtros da categoria (modelo,
+         marca, tamanho) continuam. Só tela larga: no
+         celular nada muda, fica do jeito que já estava. */
+      @media (min-width: 1024px) {
+        .home { display: flex; flex-direction: column; }
+        .home > .home-categories { order: 1; margin-top: 4px; }
+        .home > #hero { order: 2; margin-top: 34px; width: 100%; }
+        .home > .home-recent { order: 3; }
+        .home > .home-feedbacks { order: 4; }
+        #category-toggle, #category-filters { display: none !important; }
+      }
       .home-note {
         margin: 18px 0 4px;
         color: var(--ink-2);
