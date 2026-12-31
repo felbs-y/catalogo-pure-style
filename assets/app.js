@@ -3659,8 +3659,9 @@ function pickSize(size, btn) {
 }
 
 /* Só duas opções no detalhe, e as duas já colocam o item no
-   carrinho: "Continuar comprando" volta pra grade e
-   "Ir para o carrinho" abre o carrinho pra finalizar.
+   carrinho: "Adicionar ao carrinho" (em cima) abre o
+   carrinho pra finalizar e "Continuar comprando" (embaixo)
+   volta pra grade.
    Sem tamanho escolhido, as duas ficam desabilitadas.
    Trava de estoque: se o tamanho escolhido já esgotou na
    sacola (ex.: Mizuno 40 com 1 unidade já colocada), as duas

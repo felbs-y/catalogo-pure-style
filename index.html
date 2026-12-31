@@ -553,7 +553,7 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20261231-5" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
+        s.src = "assets/app.js?v=20261231-6" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
         psAppAttempts++;
         var psAppTimer = setTimeout(function () {
@@ -2733,11 +2733,14 @@
         padding: 10px 12px;
       }
       /* ---------- carrinho ---------- */
-      /* Detalhe do produto: só duas opções depois do tamanho —
-         continuar comprando ou ir direto pro carrinho. */
+      /* Detalhe do produto: só duas opções depois do tamanho,
+         uma embaixo da outra (Felipe, 31/12): "Adicionar ao
+         carrinho" em cima, em destaque, e "Continuar
+         comprando" embaixo — o caminho pra fechar a compra
+         vem primeiro. */
       .sheet-actions {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
         gap: 10px;
         margin-top: 18px;
       }
@@ -2762,10 +2765,10 @@
         text-align: center;
       }
       /* Depois de escolher o tamanho, os dois botões ficam
-         bem visíveis (Felipe, 30/12): ir pro carrinho em
-         verde chamativo e continuar comprando no azul forte
-         do tema, os dois com texto legível. Antes de escolher,
-         seguem cinza desabilitado (regra abaixo). */
+         bem visíveis (Felipe, 30/12): adicionar ao carrinho
+         em verde chamativo e continuar comprando no azul
+         forte do tema, os dois com texto legível. Antes de
+         escolher, seguem cinza desabilitado (regra abaixo). */
       .detail-btn-primary {
         background: var(--price);
         border-color: var(--price);
@@ -3746,16 +3749,22 @@
             <button class="blocked-btn" id="blocked-continue-btn" type="button">Ver outros itens</button>
             <button class="blocked-btn" id="blocked-cart-btn" type="button">Ver o carrinho →</button>
           </div>
+          <!-- Loja: "Adicionar ao carrinho" em cima (coloca o
+               item e abre o carrinho) e "Continuar comprando"
+               embaixo (coloca o item e volta pra grade) —
+               Felipe, 31/12. Nas vendedoras o botão de cima
+               some e sobra só o de baixo, como "Ver outros
+               itens" (a exportação da loja troca o texto). -->
           <div class="sheet-actions">
-            <button class="detail-btn detail-btn-secondary" id="continue-btn" type="button" disabled>Continuar comprando</button>
             <button class="detail-btn detail-btn-primary" id="view-cart-btn" type="button" disabled>
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="9" cy="21" r="1"></circle>
                 <circle cx="20" cy="21" r="1"></circle>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
               </svg>
-              <span>Ir para o carrinho</span>
+              <span>Adicionar ao carrinho</span>
             </button>
+            <button class="detail-btn detail-btn-secondary" id="continue-btn" type="button" disabled>Continuar comprando</button>
           </div>
 
           <section class="suggest" id="suggest" aria-label="Sugeridos pra kit">
