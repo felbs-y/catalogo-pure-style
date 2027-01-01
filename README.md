@@ -19,8 +19,8 @@ vez de página em branco.
 - Arquivos: 38 · total 25.2 MiB de texto
 - Abertura (index + sw.js + manifesto + parte inicial):
   542 KB
-  (306 KB com gzip do Pages)
-- Versão das fotos: 46f181980f9d
+  (307 KB com gzip do Pages)
+- Versão das fotos: 21ff8a6543c5
 
 Não editar à mão: gerar de novo com `gerar-github-pages-export.py`
 a partir do catálogo oficial, subir todos os arquivos e apagar do
