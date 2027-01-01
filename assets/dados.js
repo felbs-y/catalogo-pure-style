@@ -119,7 +119,10 @@ var SWATCH = {
    excluir o item após 07/01/2027 se não houver
    estorno/troca). Também em 31/12/2026: POL-03 tamanho GG
    (esgotado X, excluir o tamanho após 07/01/2027 se não
-   houver estorno/troca; sobra o M).
+   houver estorno/troca; sobra o M). Também em 31/12/2026:
+   ACE-09 tamanho Único (carteira Lacoste preta/branca;
+   único; esgotado X, excluir o item após 07/01/2027 se
+   não houver estorno/troca).
    oldPrice = preço anterior REAL de uma promoção (opcional):
    só entra quando o Felipe mandar a oferta, ex.: price: 199,
    oldPrice: 250. Item em oferta sobe pro topo da categoria e
@@ -348,7 +351,7 @@ var ITEMS = [
      aberta por dentro (Mormaii: o zíper). Fotos tratadas
      em fundo de estúdio escuro, sem mão, sem alterar
      carteira nem logo. */
-  { id: "carteira-lacoste-preta-branca", code: "ACE-09", category: "Acessórios", accessoryOption: "Carteiras", brand: "Lacoste", noun: "Carteira", model: "", color: "preto/branco", sizes: ["Único"], price: 35, square: true,
+  { id: "carteira-lacoste-preta-branca", code: "ACE-09", category: "Acessórios", accessoryOption: "Carteiras", brand: "Lacoste", noun: "Carteira", model: "", color: "preto/branco", sizes: ["Único"], soldOut: [{ size: "Único", since: "2026-12-31" }], price: 35, square: true,
     keywords: "carteira lacoste preta branca jacare caixa porta cartao documento",
     imgs: [
       { src: "assets/ace-09-carteira-lacoste-preta-branca-caixa.webp", label: "Na caixinha" },
