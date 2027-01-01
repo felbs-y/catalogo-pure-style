@@ -45,7 +45,7 @@ var dataAttempts = 0;
 function loadDataAttempt(attempt) {
   dataAttempts = attempt;
   var s = document.createElement("script");
-  s.src = "assets/dados.js?v=20270101-1" + (attempt > 1 ? "&r=" + attempt : "");
+  s.src = "assets/dados.js?v=20270101-2" + (attempt > 1 ? "&r=" + attempt : "");
   s.async = true;
   if ("fetchPriority" in s) s.fetchPriority = "high";
   var dataTimer = setTimeout(function () {
@@ -921,7 +921,7 @@ function buildCard(item) {
   var pills = isPerfume(item) ? "" : item.sizes.map(function (s) {
     return isSoldOut(item, s)
       ? '<span class="size-pill sold-out"><span class="size-pill-label">' + s +
-        '</span><span class="soldout-x" aria-hidden="true">✕</span></span>'
+        '</span> <span class="soldout-x" aria-hidden="true">X</span></span>'
       : '<span class="size-pill">' + s + "</span>";
   }).join("");
   main.innerHTML =
@@ -1056,25 +1056,25 @@ function render() {
         : "Estamos preparando essa parte. Toca em Opções acima e escolhe outra pra ver o que já chegou.")
     : "Tenta combinar marca + cor + tamanho (ex.: Mizuno branco 41, camiseta branca M), ou buscar pelo código (ex.: TEN-02, BON-01, STR-01, CHI-01, ACE-01 ou PER-01).";
   resultCount.innerHTML = teamSoon
-    ? "<strong>Time · " + state.teamCollar + "</strong> em breve"
+    ? "<strong>Time · " + state.teamCollar + "</strong>&nbsp;em breve"
     : perfumeSoon
-    ? "<strong>" + perfumeSoonLabel + "</strong> em breve"
+    ? "<strong>" + perfumeSoonLabel + "</strong>&nbsp;em breve"
     : unfiltered
       ? (state.category === "Todas"
           ? "<strong>" + visible.length + " itens</strong>" +
-            (state.audience === "tudo" ? " no catálogo"
+            (state.audience === "tudo" ? "&nbsp;no catálogo"
               : " · " + AUDIENCE_LABELS[state.audience])
           : inPerfumeCategory
-            ? "<strong>" + visible.length + (visible.length === 1 ? " modelo" : " modelos") + "</strong> em " +
+            ? "<strong>" + visible.length + (visible.length === 1 ? " modelo" : " modelos") + "</strong>&nbsp;em " +
               (state.perfumeType === "Todas" ? "Perfumes e Cremes"
                 : state.perfumeType + (perfumeGendersIn(state.perfumeType).length > 1 ? " · " + state.perfumeGender : ""))
-            : "<strong>" + visible.length + (visible.length === 1 ? " modelo" : " modelos") + "</strong> em " +
+            : "<strong>" + visible.length + (visible.length === 1 ? " modelo" : " modelos") + "</strong>&nbsp;em " +
               (state.category === "Calças" && state.calcaType !== "Todas"
                 ? "Calças · " + state.calcaType
                 : state.category === "Tênis" && state.tenisAudience !== "Todos"
                   ? "Tênis · " + AUDIENCE_LABELS[state.tenisAudience]
                   : state.category))
-      : "<strong>" + visible.length + "</strong> de " + inCategoryCount + " itens";
+      : "<strong>" + visible.length + "</strong>&nbsp;de " + inCategoryCount + " itens";
   clearBtn.hidden = !(state.query || state.category !== "Todas" || state.audience !== "tudo" || state.calcaType !== "Todas" || state.tenisAudience !== "Todos" || state.shirtModel !== "Todos" || state.teamCollar !== "Todas" || state.team !== "Todos" || state.glassesModel !== "Todos" || state.shortsModel !== "Todos" || state.accessoryOption !== "Todas" || state.brand !== "Todas" || state.size !== null);
 }
 
@@ -2013,6 +2013,13 @@ var heroTimer = null;
 var heroPrefetchTimer = null;
 function ensureHeroImg(img) {
   if (!img || !img.getAttribute("data-src")) return;
+  /* Sem lazy: a foto mora num slide fora da tela (overflow
+     hidden) e com loading=lazy o navegador pode adiar o
+     download pra sempre — o banner avançava pra um slide
+     vazio e "sumia" nas visitas seguintes/recarregando.
+     Quem chama decide a hora (uma por vez, em tempo ocioso);
+     aqui ela baixa de verdade, em prioridade baixa. */
+  img.loading = "eager";
   img.sizes = "(min-width: 720px) 840px, calc(100vw - 40px)";
   img.srcset = img.getAttribute("data-srcset");
   img.src = img.getAttribute("data-src");
@@ -2099,6 +2106,25 @@ function restartHeroTimer(force) {
       ensureHeroImg(nextImg);
       return;
     }
+    if (!nextImg.complete || !nextImg.naturalWidth) {
+      /* Só avança pra foto que já carregou de verdade: se a
+         próxima ainda está baixando (ou falhou), fica na
+         atual — o banner principal nunca some da abertura.
+         Foto que falhou tenta de novo com endereço novo. */
+      if (nextImg.complete && !nextImg.naturalWidth) {
+        var tries = parseInt(nextImg.getAttribute("data-retry"), 10) || 0;
+        if (tries < 2) {
+          nextImg.setAttribute("data-retry", String(tries + 1));
+          var base = (nextImg.getAttribute("src") || "")
+            .replace(/[?&]r=\d+$/, "");
+          if (base) {
+            nextImg.removeAttribute("srcset");
+            nextImg.src = base + "?r=" + (tries + 1);
+          }
+        }
+      }
+      return;
+    }
     goToSlide(heroIndex + 1);
   }, 3500);
 }
@@ -2146,6 +2172,13 @@ hero.addEventListener("click", function () {
   restartHeroTimer(true);
 });
 goToSlide(0);
+/* Voltar pra página (bfcache) também abre no banner
+   principal, não no slide onde a pessoa tinha parado. */
+window.addEventListener("pageshow", function (e) {
+  if (!PS_LOJA || !e.persisted) return;
+  goToSlide(0);
+  restartHeroTimer(true);
+});
 if (document.readyState === "complete") restartHeroTimer(true);
 else {
   window.addEventListener("load", function () {
@@ -2975,6 +3008,20 @@ function setPhoto(i) {
   var photo = current.imgs[currentPhoto];
   document.getElementById("sheet-photo").classList.toggle("contain", !!photo.contain);
   var img = document.getElementById("sheet-img");
+  /* Foto grande que falha (ex.: TEN-30 no site publicado,
+     miniatura ok e detalhe quebrado) tenta de novo sozinha
+     com endereço novo, até 2x, só se ainda for esta foto. */
+  img.setAttribute("data-retry", "0");
+  img.onerror = function () {
+    var n = parseInt(img.getAttribute("data-retry"), 10) || 0;
+    if (n >= 2) return;
+    img.setAttribute("data-retry", String(n + 1));
+    setTimeout(function () {
+      if (current && current.imgs[currentPhoto] === photo) {
+        img.src = photo.src + "?r=" + (n + 1);
+      }
+    }, 700);
+  };
   img.src = photo.src;
   img.style.transform = current.zoom ? "scale(" + current.zoom + ")" : "";
   img.alt = fullName(current) + " " + itemDescriptor(current) +
@@ -3357,14 +3404,15 @@ function openItem(idx, opts) {
     /* Botão mostra só o tamanho: quantas unidades tem naquele
        tamanho só aparece depois do clique, na confirmação
        abaixo dos botões (ver updateCta). Tamanho vendido/
-       esgotado (soldOut): X por cima do número/letra,
-       acinzentado e desabilitado — não clica e não entra na
+       esgotado (soldOut): número/letra + " X" em texto do
+       lado (ex.: "43 X", sem depender de símbolo/emoji que
+       some em algum celular), desabilitado — não clica e não entra na
        sacola. Tamanho já esgotado na sacola continua tocável
        pra mostrar o aviso, com o adicionar bloqueado. */
     b.className = "size-btn" + (soldOut ? " sold-out" : remaining <= 0 ? " in-cart" : "");
     b.disabled = soldOut;
     b.innerHTML = '<span class="size-label">' + s + "</span>" +
-      (soldOut ? '<span class="soldout-x" aria-hidden="true">✕</span>' : "");
+      (soldOut ? ' <span class="soldout-x" aria-hidden="true">X</span>' : "");
     b.setAttribute("aria-pressed", "false");
     b.setAttribute("aria-label",
       (current.category === "Bonés" ? "Fechamento " : "Tamanho ") + s +

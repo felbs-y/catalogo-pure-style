@@ -545,7 +545,7 @@
         var link = document.createElement("link");
         link.rel = "preload";
         link.as = "script";
-        link.href = "assets/dados.js?v=20270101-1";
+        link.href = "assets/dados.js?v=20270101-2";
         document.head.appendChild(link);
       }
       function psLoadApp() {
@@ -559,7 +559,7 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20270101-1" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
+        s.src = "assets/app.js?v=20270101-2" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
         psAppAttempts++;
         var psAppTimer = setTimeout(function () {
@@ -742,6 +742,21 @@
              abertura, aproveitando o preload do <head>. */
           var psHeroFirst = document.querySelector("img[data-hero-first]");
           if (psHeroFirst && psHeroFirst.getAttribute("data-src")) {
+            /* Banner principal tem que aparecer em toda
+               abertura/recarregamento da loja: se a foto
+               falhar, tenta de novo com endereço novo (2x),
+               sem esperar o aplicativo baixar. */
+            psHeroFirst.onerror = function () {
+              var n = parseInt(
+                psHeroFirst.getAttribute("data-retry"), 10) || 0;
+              if (n >= 2) return;
+              psHeroFirst.setAttribute("data-retry", String(n + 1));
+              setTimeout(function () {
+                psHeroFirst.removeAttribute("srcset");
+                psHeroFirst.src =
+                  "assets/banner-caramelo-vida.webp?r=" + (n + 1);
+              }, 700);
+            };
             psHeroFirst.sizes =
               "(min-width: 720px) 840px, calc(100vw - 40px)";
             psHeroFirst.srcset =
@@ -2040,23 +2055,20 @@
         background: var(--surface-2);
       }
       /* Tamanho vendido/esgotado (soldOut no item): continua visível
-         no card e no detalhe, acinzentado e com um X bem visível por
-         cima do número/letra — a pessoa vê que existia, mas não
-         consegue escolher. Vale pra número de tênis, letra de
-         camiseta e fechamento de boné. */
+         no card e no detalhe, com o número/letra e um X em texto
+         do lado (ex.: "43 X") — sem depender de símbolo/emoji que
+         pode não aparecer em algum celular/navegador. A pessoa vê
+         que existia, mas não consegue escolher. Vale pra número
+         de tênis, letra de camiseta e fechamento de boné. */
       .size-pill.sold-out { color: var(--ink-2); }
-      .size-pill.sold-out .size-pill-label { opacity: 0.5; }
+      .size-pill.sold-out .size-pill-label { opacity: 0.8; }
       .soldout-x {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
         color: var(--soldout);
         font-weight: 900;
         line-height: 1;
         pointer-events: none;
       }
-      .size-pill .soldout-x { font-size: 21px; }
+      .size-pill .soldout-x { font-size: 13px; }
       /* Item com todos os tamanhos esgotados: selo "Esgotado" sobre a
          foto do card, foto em preto e branco e preço/CTA apagados. */
       .soldout-badge {
@@ -2615,10 +2627,10 @@
       .size-btn {
         position: relative;
         overflow: hidden;
-        display: inline-grid;
-        justify-items: center;
-        align-content: center;
-        gap: 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
         line-height: 1.1;
         min-width: 60px;
         min-height: 54px;
@@ -2636,10 +2648,10 @@
         color: #101318;
         border-color: var(--band-ink);
       }
-      /* Botão de tamanho esgotado no detalhe: X grande por cima do
-         número/letra, acinzentado e desabilitado (não clicável, não
-         entra na sacola). Diferente do "na sacola", que segue tocável
-         pra mostrar o aviso. */
+      /* Botão de tamanho esgotado no detalhe: número/letra + X em
+         texto do lado (ex.: "43 X"), desabilitado (não clicável,
+         não entra na sacola). Diferente do "na sacola", que segue
+         tocável pra mostrar o aviso. */
       .size-btn.sold-out {
         background: var(--surface-2);
         color: var(--ink-2);
@@ -2648,12 +2660,8 @@
         opacity: 1;
       }
       .size-btn.sold-out:hover { border-color: var(--line); }
-      .size-btn.sold-out .size-label { opacity: 0.45; }
-      .size-btn .soldout-x {
-        font-size: 40px;
-        text-shadow: 0 1px 0 var(--surface-2), 0 -1px 0 var(--surface-2),
-          1px 0 0 var(--surface-2), -1px 0 0 var(--surface-2);
-      }
+      .size-btn.sold-out .size-label { opacity: 0.8; }
+      .size-btn .soldout-x { font-size: 18px; }
       /* Selo "Esgotado" no detalhe quando todos os tamanhos acabaram,
          com a foto em preto e branco igual ao card. */
       .sheet-photo.sold-out img { filter: grayscale(1); opacity: 0.6; }

@@ -244,13 +244,17 @@ var ITEMS = [
   /* Tênis avulso (23/12): Vans KNU Potato preto/branco a
      R$ 230, tamanhos 37/39/40/43, 1 unidade por tamanho.
      Galeria de 3 fotos (lateral studio é a capa; topo e
-     costas inteiras). */
+     costas inteiras). Caminhos renomeados em 01/01/2027
+     (ten-30-lateral/topo/costas, mesmas fotos): no site da
+     loja publicado as 3 fotos grandes do detalhe estavam
+     quebradas com a miniatura carregando; caminho novo
+     força manifesto/cache novos na republicação. */
   { id: "vans-knu-potato-preto-branco", code: "TEN-30", category: "Tênis", femType: "Tênis", brand: "Vans", model: "KNU Potato", color: "preto/branco", sizes: [39, 43], soldOut: [{ size: 43, since: "2026-12-31" }], price: 230, studio: true,
     keywords: "vans knu potato preto branco skate",
     imgs: [
-      { src: "assets/tenis/ten-30-1.webp", label: "Lateral" },
-      { src: "assets/tenis/ten-30-2.webp", label: "Topo", contain: true },
-      { src: "assets/tenis/ten-30-3.webp", label: "Costas", contain: true }
+      { src: "assets/tenis/ten-30-lateral.webp", label: "Lateral" },
+      { src: "assets/tenis/ten-30-topo.webp", label: "Topo", contain: true },
+      { src: "assets/tenis/ten-30-costas.webp", label: "Costas", contain: true }
     ] },
 
   /* Bonés: qualquer modelo R$ 60, preço só no item (nunca no
