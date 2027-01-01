@@ -117,7 +117,9 @@ var SWATCH = {
    esgotado X, excluir o item após 07/01/2027 se não houver
    estorno/troca) e SUR-14 tamanho XG1 (único; esgotado X,
    excluir o item após 07/01/2027 se não houver
-   estorno/troca).
+   estorno/troca). Também em 31/12/2026: POL-03 tamanho GG
+   (esgotado X, excluir o tamanho após 07/01/2027 se não
+   houver estorno/troca; sobra o M).
    oldPrice = preço anterior REAL de uma promoção (opcional):
    só entra quando o Felipe mandar a oferta, ex.: price: 199,
    oldPrice: 250. Item em oferta sobe pro topo da categoria e
@@ -896,7 +898,7 @@ var ITEMS = [
       { src: "assets/pol-02-brasil-dryfit-verde-frente.webp", label: "Frente" },
       { src: "assets/pol-02-brasil-dryfit-verde-detalhe.webp", label: "Detalhe do escudo" }
     ] },
-  { id: "camiseta-polo-nike-verde", code: "POL-03", category: "Camisetas", shirtModel: "Gola Polo", brand: "Nike", noun: "Camiseta polo", model: "verde tecido grosso", color: "verde", sizes: ["M", "GG"], price: 70, square: true,
+  { id: "camiseta-polo-nike-verde", code: "POL-03", category: "Camisetas", shirtModel: "Gola Polo", brand: "Nike", noun: "Camiseta polo", model: "verde tecido grosso", color: "verde", sizes: ["M", "GG"], soldOut: [{ size: "GG", since: "2026-12-31" }], price: 70, square: true,
     keywords: "polo gola polo nike verde lisa tecido grosso piquet bordado",
     imgs: [
       { src: "assets/pol-03-nike-verde-frente.webp", label: "Frente" },
