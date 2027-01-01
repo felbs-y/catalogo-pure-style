@@ -1,4 +1,10 @@
-# Catálogo Pure Style — GitHub Pages
+# Catálogo Pure Style — GitHub Pages (versão da loja)
+
+Versão de COMPRA do catálogo (sacolinha, cupom, nome opcional
+e botão de enviar pedido no WhatsApp), gerada da mesma base
+do catálogo oficial das vendedoras (aqui no Muse, sem
+compra): mesmos itens, fotos, tamanhos e preços, com
+`window.PS_LOJA = true` ligando a camada de compra.
 
 Cópia do catálogo feita só com arquivos de texto (a publicação no
 GitHub recusa foto binária): as fotos e fontes vão codificadas em
@@ -10,11 +16,11 @@ a própria página decodifica as fotos das partes (fallback no
 index.html) e, se nem isso der, mostra aviso com WhatsApp em
 vez de página em branco.
 
-- Arquivos: 38 · total 25.4 MiB de texto
+- Arquivos: 38 · total 25.2 MiB de texto
 - Abertura (index + sw.js + manifesto + parte inicial):
-  535 KB
-  (304 KB com gzip do Pages)
-- Versão das fotos: 0a3fdaad59e8
+  542 KB
+  (306 KB com gzip do Pages)
+- Versão das fotos: 46f181980f9d
 
 Não editar à mão: gerar de novo com `gerar-github-pages-export.py`
 a partir do catálogo oficial, subir todos os arquivos e apagar do

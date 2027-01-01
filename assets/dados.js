@@ -245,7 +245,7 @@ var ITEMS = [
      R$ 230, tamanhos 37/39/40/43, 1 unidade por tamanho.
      Galeria de 3 fotos (lateral studio é a capa; topo e
      costas inteiras). */
-  { id: "vans-knu-potato-preto-branco", code: "TEN-30", category: "Tênis", femType: "Tênis", brand: "Vans", model: "KNU Potato", color: "preto/branco", sizes: [39, 40, 43], soldOut: [{ size: 40, since: "2026-12-25" }, { size: 43, since: "2026-12-31" }], price: 230, studio: true,
+  { id: "vans-knu-potato-preto-branco", code: "TEN-30", category: "Tênis", femType: "Tênis", brand: "Vans", model: "KNU Potato", color: "preto/branco", sizes: [39, 43], soldOut: [{ size: 43, since: "2026-12-31" }], price: 230, studio: true,
     keywords: "vans knu potato preto branco skate",
     imgs: [
       { src: "assets/tenis/ten-30-1.webp", label: "Lateral" },
@@ -336,13 +336,6 @@ var ITEMS = [
       { src: "assets/ace-07-pochete-onbongo-preta-frente.webp", label: "Frente" },
       { src: "assets/ace-07-pochete-onbongo-preta-fivela.webp", label: "Alça e fivela" }
     ] },
-  { id: "bag-nike-preta", code: "ACE-08", category: "Acessórios", accessoryOption: "Bag", brand: "Nike", noun: "Bag", model: "", color: "preto", sizes: ["Único"], soldOut: [{ size: "Único", since: "2026-12-25" }], price: 45, square: true,
-    keywords: "bag nike preta shoulder bag transversal alca fivela logo swoosh",
-    imgs: [
-      { src: "assets/ace-08-bag-nike-preta-frente.webp", label: "Frente" },
-      { src: "assets/ace-08-bag-nike-preta-fivela.webp", label: "Alça e fivela" }
-    ] },
-
   /* Carteiras (24/12): lote novo em Acessórios, opção
      "Carteiras" no filtro Opções, todas R$ 35, tamanho
      único, 1 unidade de cada (regra do estoque, sem
@@ -371,11 +364,6 @@ var ITEMS = [
     keywords: "carteira vans preta off the wall authentic caixa porta cartao documento",
     imgs: [
       { src: "assets/ace-12-carteira-vans-preta-caixa.webp", label: "Na caixinha" }
-    ] },
-  { id: "carteira-oakley-preta", code: "ACE-13", category: "Acessórios", accessoryOption: "Carteiras", brand: "Oakley", noun: "Carteira", model: "", color: "preto", sizes: ["Único"], soldOut: [{ size: "Único", since: "2026-12-25" }], price: 35, square: true,
-    keywords: "carteira oakley preta caixa porta cartao documento",
-    imgs: [
-      { src: "assets/ace-13-carteira-oakley-preta-caixa.webp", label: "Na caixinha" }
     ] },
   { id: "carteira-mormaii-preta-ziper", code: "ACE-14", category: "Acessórios", accessoryOption: "Carteiras", brand: "Mormaii", noun: "Carteira", model: "com zíper", color: "preto", sizes: ["Único"], price: 35, square: true,
     keywords: "carteira mormaii preta ziper couro porta cartao documento moeda",

@@ -545,7 +545,7 @@
         var link = document.createElement("link");
         link.rel = "preload";
         link.as = "script";
-        link.href = "assets/dados.js?v=20261231-3";
+        link.href = "assets/dados.js?v=20270101-1";
         document.head.appendChild(link);
       }
       function psLoadApp() {
@@ -559,7 +559,7 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20261231-7" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
+        s.src = "assets/app.js?v=20270101-1" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
         psAppAttempts++;
         var psAppTimer = setTimeout(function () {
@@ -687,6 +687,20 @@
         else window.addEventListener("load", psIdleLoad);
       }
       document.addEventListener("DOMContentLoaded", function () {
+        /* Selo NOVIDADE vencido some já na abertura, sem
+           esperar o aplicativo baixar (nas vendedoras ele só
+           baixa no toque, e o selo passaria da data na tela
+           inicial). O aplicativo repete a mesma conferência
+           quando chega; aqui é só o arranque leve. */
+        Array.prototype.forEach.call(
+          document.querySelectorAll(".category-card[data-new-until]"),
+          function (card) {
+            var end = new Date(
+              card.getAttribute("data-new-until") + "T23:59:59");
+            var badge = card.querySelector(".category-new");
+            if (badge && !isNaN(end) && new Date() > end) badge.remove();
+          }
+        );
         /* Contadores de favoritos/sacola pintados já na
            abertura, lendo o que está guardado no aparelho —
            sem baixar dado nenhum. O aplicativo confere e
@@ -3242,7 +3256,7 @@
         </div>
         <!-- Atualizar esta data/hora (America/Sao_Paulo) a cada
              edição do catálogo: item novo, preço ou tamanho. -->
-        <p class="last-updated">Última atualização: <time datetime="2026-12-31T11:02-03:00">31/12 às 11h02</time></p>
+        <p class="last-updated">Última atualização: <time datetime="2027-01-01T10:01-03:00">01/01 às 10h01</time></p>
         <!-- Sem frase de apresentação no topo (Felipe,
              31/12/2026, nas duas versões): desnecessária —
              qualidade premium já aparece dentro de cada item. -->
