@@ -122,7 +122,10 @@ var SWATCH = {
    houver estorno/troca; sobra o M). Também em 31/12/2026:
    ACE-09 tamanho Único (carteira Lacoste preta/branca;
    único; esgotado X, excluir o item após 07/01/2027 se
-   não houver estorno/troca).
+   não houver estorno/troca). Saíram em 01/01/2027:
+   MEI-15, MEI-10 e MEI-03 (tamanho único de cada; esgotado
+   X, excluir os itens após 08/01/2027 se não houver
+   estorno/troca).
    oldPrice = preço anterior REAL de uma promoção (opcional):
    só entra quando o Felipe mandar a oferta, ex.: price: 199,
    oldPrice: 250. Item em oferta sobe pro topo da categoria e
@@ -810,7 +813,7 @@ var ITEMS = [
   { id: "meia-rick-quadriculado-azul", code: "MEI-02", category: "Meias", brand: "", noun: "Meia cano longo", model: "Rick quadriculado", color: "azul/preto", sizes: ["Único · 33 ao 43"], price: 35, square: true,
     keywords: "meia meias cano longo estampada rick and morty quadriculado xadrez desenho animado",
     imgs: [{ src: "assets/mei-02-rick-quadriculado-azul.webp", label: "" }] },
-  { id: "meia-capivara-cinza", code: "MEI-03", category: "Meias", brand: "", noun: "Meia cano longo", model: "Capivara", color: "cinza", sizes: ["Único · 33 ao 43"], price: 35, square: true,
+  { id: "meia-capivara-cinza", code: "MEI-03", category: "Meias", brand: "", noun: "Meia cano longo", model: "Capivara", color: "cinza", sizes: ["Único · 33 ao 43"], soldOut: [{ size: "Único · 33 ao 43", since: "2027-01-01" }], price: 35, square: true,
     keywords: "meia meias cano longo estampada capivara animal fofa",
     imgs: [{ src: "assets/mei-03-capivara-cinza.webp", label: "" }] },
   { id: "meia-coringa-azul-verde", code: "MEI-04", category: "Meias", brand: "", noun: "Meia cano longo", model: "Coringa", color: "azul/verde", sizes: ["Único · 33 ao 43"], price: 35, square: true,
@@ -831,7 +834,7 @@ var ITEMS = [
   { id: "meia-caveiras-preta", code: "MEI-09", category: "Meias", brand: "", noun: "Meia cano longo", model: "Caveiras", color: "preto", sizes: ["Único · 33 ao 43"], price: 35, square: true,
     keywords: "meia meias cano longo estampada caveira caveiras skull rock",
     imgs: [{ src: "assets/mei-09-caveiras-preta.webp", label: "" }] },
-  { id: "meia-capivara-rosa", code: "MEI-10", category: "Meias", brand: "", noun: "Meia cano longo", model: "Capivara", color: "rosa/azul", sizes: ["Único · 33 ao 43"], price: 35, square: true,
+  { id: "meia-capivara-rosa", code: "MEI-10", category: "Meias", brand: "", noun: "Meia cano longo", model: "Capivara", color: "rosa/azul", sizes: ["Único · 33 ao 43"], soldOut: [{ size: "Único · 33 ao 43", since: "2027-01-01" }], price: 35, square: true,
     keywords: "meia meias cano longo estampada capivara animal fofa rosa",
     imgs: [{ src: "assets/mei-10-capivara-rosa.webp", label: "" }] },
   { id: "meia-gato-de-botas-burro-verde", code: "MEI-11", category: "Meias", brand: "", noun: "Meia cano longo", model: "Gato de Botas e Burro", color: "verde/laranja", sizes: ["Único · 33 ao 43"], price: 35, square: true,
@@ -846,7 +849,7 @@ var ITEMS = [
   { id: "meia-meninas-superpoderosas-lilas", code: "MEI-14", category: "Meias", brand: "", noun: "Meia cano longo", model: "Meninas Superpoderosas", color: "lilás", sizes: ["Único · 33 ao 43"], price: 35, square: true,
     keywords: "meia meias cano longo estampada meninas superpoderosas powerpuff desenho animado coracao",
     imgs: [{ src: "assets/mei-14-meninas-superpoderosas-lilas.webp", label: "" }] },
-  { id: "meia-folhas-rosa", code: "MEI-15", category: "Meias", brand: "", noun: "Meia cano longo", model: "Folhas", color: "rosa", sizes: ["Único · 33 ao 43"], price: 35, square: true,
+  { id: "meia-folhas-rosa", code: "MEI-15", category: "Meias", brand: "", noun: "Meia cano longo", model: "Folhas", color: "rosa", sizes: ["Único · 33 ao 43"], soldOut: [{ size: "Único · 33 ao 43", since: "2027-01-01" }], price: 35, square: true,
     keywords: "meia meias cano longo estampada folhas folha rosa neon",
     imgs: [{ src: "assets/mei-15-folhas-rosa.webp", label: "" }] },
   { id: "meia-barbie-rosa", code: "MEI-16", category: "Meias", brand: "", noun: "Meia cano longo", model: "Barbie", color: "rosa", sizes: ["Único · 33 ao 43"], price: 35, square: true,
