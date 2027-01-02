@@ -45,7 +45,7 @@ var dataAttempts = 0;
 function loadDataAttempt(attempt) {
   dataAttempts = attempt;
   var s = document.createElement("script");
-  s.src = "assets/dados.js?v=20270102-1" + (attempt > 1 ? "&r=" + attempt : "");
+  s.src = "assets/dados.js?v=20270102-2" + (attempt > 1 ? "&r=" + attempt : "");
   s.async = true;
   if ("fetchPriority" in s) s.fetchPriority = "high";
   var dataTimer = setTimeout(function () {
@@ -338,7 +338,7 @@ function offerPct(item) {
 /* Ordem dos blocos em Todos e dos chips de categoria: a mesma
    da página inicial. Categoria futura fora da lista entra no
    fim, na ordem em que aparecer nos itens. */
-var CATEGORY_ORDER = ["Tênis", "Camisetas", "Calças", "Shorts", "Óculos", "Acessórios", "Meias", "Chinelos", "Bonés", "Perfumes e Cremes"];
+var CATEGORY_ORDER = ["Tênis", "Camisetas", "Calças", "Shorts", "Óculos", "Acessórios", "Meias", "Cuecas", "Chinelos", "Bonés", "Perfumes e Cremes"];
 function addItemCategories() {
   ITEMS.forEach(function (item) {
     var cat = effectiveCategory(item);
@@ -2193,13 +2193,13 @@ else {
    laterais do banner: 2 por vez no celular, 4 no computador,
    passando sozinho e no arrastar. Item novo no catálogo
    entra no COMEÇO desta lista (pelo código) e o último sai,
-   mantendo 12. Ordem atual (29/12): lote flare da Moda
-   Feminina (FLA-04 a FLA-01) e o lote surf, novidade
-   primeiro. */
+   mantendo 12. Ordem atual (02/01/2027): lote de cuecas
+   (CUE-16 a CUE-04, sem a CUE-10 que era só modelo),
+   novidade primeiro. */
 var RECENT_CODES = [
-  "INF-01", "FLA-06", "FLA-05", "FLA-04",
-  "FLA-03", "FLA-02", "FLA-01", "SUR-22",
-  "SUR-21", "SUR-20", "SUR-19", "SUR-18"
+  "CUE-16", "CUE-15", "CUE-14", "CUE-13",
+  "CUE-12", "CUE-11", "CUE-09", "CUE-08",
+  "CUE-07", "CUE-06", "CUE-05", "CUE-04"
 ];
 var recentItems = [];
 function computeRecentItems() {

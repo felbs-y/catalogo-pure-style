@@ -51,7 +51,8 @@ var SWATCH = {
   "caramelo": "#b07a3f", "marrom": "#5b3a29", "bordô": "#6e1423",
   "laranja": "#ff6a00", "azul": "#2563eb", "amarelo": "#f5c542",
   "verde": "#1f9d55", "lilás": "#c9b8e8",
-  "azul claro": "#a8c4dc", "azul escuro": "#1e3a5f", "off-white": "#f3ead8"
+  "azul claro": "#a8c4dc", "azul escuro": "#1e3a5f", "off-white": "#f3ead8",
+  "vinho": "#6e1423"
 };
 
 /* code = código estável do item na categoria (ex.: TEN-02), mostrado
@@ -1398,5 +1399,61 @@ var ITEMS = [
       { src: "assets/inf-01-frente.webp", label: "Frente", contain: true },
       { src: "assets/inf-01-barra.webp", label: "Barra", contain: true },
       { src: "assets/inf-01-verso.webp", label: "Verso", contain: true }
-    ] }
+    ] },
+
+  /* Cuecas (02/01/2027): categoria nova na página inicial,
+     código CUE, qualquer uma R$ 35, 1 de cada na ordem em
+     que o Felipe mandou (M, G, GG, XG1, XG2). Foto da
+     embalagem na mesa, quadrada em WebP, sem alterar peça,
+     logo nem cor (só luz/enquadramento; as deitadas foram
+     giradas). CUE-07 é Falcon cinza GG. A Falke GG era só
+     foto de modelo da embalagem, não é item (Felipe,
+     02/01): CUE-10 removida, ficam 15 cuecas, sem
+     renumerar os outros códigos. Selo NOVIDADE na
+     categoria até 09/01/2027. */
+  { id: "cueca-somellos-preta-m", code: "CUE-01", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "preta", color: "preto", sizes: ["M"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos preta preto masculina microfibra",
+    imgs: [{ src: "assets/cue-01-somellos-preta-m.webp", label: "" }] },
+  { id: "cueca-somellos-vermelha-m", code: "CUE-02", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "vermelha", color: "vermelho", sizes: ["M"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos vermelha vermelho masculina algodao",
+    imgs: [{ src: "assets/cue-02-somellos-vermelha-m.webp", label: "" }] },
+  { id: "cueca-somellos-azul-marinho-m", code: "CUE-03", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "azul marinho", color: "marinho", sizes: ["M"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos azul marinho masculina algodao",
+    imgs: [{ src: "assets/cue-03-somellos-azul-marinho-m.webp", label: "" }] },
+  { id: "cueca-somellos-cinza-g", code: "CUE-04", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "cinza", color: "cinza", sizes: ["G"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos cinza masculina microfibra",
+    imgs: [{ src: "assets/cue-04-somellos-cinza-g.webp", label: "" }] },
+  { id: "cueca-somellos-azul-marinho-gg", code: "CUE-05", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "azul marinho", color: "marinho", sizes: ["GG"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos azul marinho masculina algodao",
+    imgs: [{ src: "assets/cue-05-somellos-azul-marinho-gg.webp", label: "" }] },
+  { id: "cueca-somellos-azul-gg", code: "CUE-06", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "azul", color: "azul", sizes: ["GG"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos azul masculina algodao",
+    imgs: [{ src: "assets/cue-06-somellos-azul-gg.webp", label: "" }] },
+  { id: "cueca-falcon-cinza-gg", code: "CUE-07", category: "Cuecas", brand: "Falcon", noun: "Cueca", model: "cinza", color: "cinza", sizes: ["GG"], price: 35, square: true,
+    keywords: "cueca cuecas falcon cinza masculina",
+    imgs: [{ src: "assets/cue-07-falcon-cinza-gg.webp", label: "" }] },
+  { id: "cueca-somellos-preta-gg", code: "CUE-08", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "preta", color: "preto", sizes: ["GG"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos preta preto masculina microfibra",
+    imgs: [{ src: "assets/cue-08-somellos-preta-gg.webp", label: "" }] },
+  { id: "cueca-somellos-vinho-gg", code: "CUE-09", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "vinho", color: "vinho", sizes: ["GG"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos vinho bordo masculina microfibra",
+    imgs: [{ src: "assets/cue-09-somellos-vinho-gg.webp", label: "" }] },
+  { id: "cueca-somellos-preta-xg1", code: "CUE-11", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "preta", color: "preto", sizes: ["XG1"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos preta preto masculina microfibra exg1 plus",
+    imgs: [{ src: "assets/cue-11-somellos-preta-xg1.webp", label: "" }] },
+  { id: "cueca-somellos-azul-marinho-xg1", code: "CUE-12", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "azul marinho", color: "marinho", sizes: ["XG1"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos azul marinho masculina microfibra exg1 plus",
+    imgs: [{ src: "assets/cue-12-somellos-azul-marinho-xg1.webp", label: "" }] },
+  { id: "cueca-somellos-azul-marinho-vermelho-xg1", code: "CUE-13", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "azul marinho/vermelho", color: "marinho/vermelho", sizes: ["XG1"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos azul marinho vermelho masculina microfibra exg1 plus",
+    imgs: [{ src: "assets/cue-13-somellos-azul-marinho-vermelho-xg1.webp", label: "" }] },
+  { id: "cueca-somellos-verde-xg1", code: "CUE-14", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "verde", color: "verde", sizes: ["XG1"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos verde masculina microfibra exg1 plus",
+    imgs: [{ src: "assets/cue-14-somellos-verde-xg1.webp", label: "" }] },
+  { id: "cueca-somellos-vinho-xg1", code: "CUE-15", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "vinho", color: "vinho", sizes: ["XG1"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos vinho bordo masculina microfibra exg1 plus",
+    imgs: [{ src: "assets/cue-15-somellos-vinho-xg1.webp", label: "" }] },
+  { id: "cueca-somellos-preta-xg2", code: "CUE-16", category: "Cuecas", brand: "Somellos", noun: "Cueca boxer", model: "preta", color: "preto", sizes: ["XG2"], price: 35, square: true,
+    keywords: "cueca cuecas boxer somellos preta preto masculina microfibra exg2 plus",
+    imgs: [{ src: "assets/cue-16-somellos-preta-xg2.webp", label: "" }] }
 ];
