@@ -559,7 +559,7 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20270101-4" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
+        s.src = "assets/app.js?v=20270102-1" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
         psAppAttempts++;
         var psAppTimer = setTimeout(function () {
@@ -2232,10 +2232,20 @@
         white-space: nowrap;
       }
       .suggest-price { color: var(--price); font-weight: 700; font-size: 16.5px; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 2px 7px; align-items: baseline; }
-      /* Sacolinha enxuta: cupom escondido atrás do "Tenho
-         cupom" (abre ao tocar) e nome opcional discreto, sem
-         caixinha nem texto explicativo ocupando a aba. */
-      .promo-wrap { margin-top: 10px; }
+      /* Sacolinha igual à dos pods (Felipe, 02/01/2027):
+         ao adicionar, a revisão já abre com o campo do cupom
+         visível pra pessoa colocar o código e conferir os
+         itens, sem precisar tocar em "Tenho cupom" antes.
+         O botãozinho continua no código só pra exportação,
+         escondido na loja. Nome opcional segue discreto. */
+      .promo-wrap { margin-top: 16px; }
+      .promo-label {
+        margin: 0 0 8px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      html.ps-loja .promo-toggle { display: none; }
       .promo-toggle {
         border: 0; background: none; color: var(--ink-2);
         font-size: 15px; font-weight: 600;
@@ -2761,11 +2771,12 @@
         padding: 10px 12px;
       }
       /* ---------- carrinho ---------- */
-      /* Detalhe do produto: só duas opções depois do tamanho,
-         uma embaixo da outra (Felipe, 31/12): "Adicionar ao
-         carrinho" em cima, em destaque, e "Continuar
-         comprando" embaixo — o caminho pra fechar a compra
-         vem primeiro. */
+      /* Detalhe do produto igual ao site dos pods (Felipe,
+         02/01/2027): só duas opções depois do tamanho, uma
+         embaixo da outra — "Adicionar à sacolinha" em cima,
+         em destaque (coloca o item e já abre a revisão com
+         cupom e WhatsApp), e "Adicionar e continuar
+         comprando" embaixo (coloca o item e volta pra grade). */
       .sheet-actions {
         display: grid;
         grid-template-columns: 1fr;
@@ -2793,10 +2804,10 @@
         text-align: center;
       }
       /* Depois de escolher o tamanho, os dois botões ficam
-         bem visíveis (Felipe, 30/12): adicionar ao carrinho
-         em verde chamativo e continuar comprando no azul
-         forte do tema, os dois com texto legível. Antes de
-         escolher, seguem cinza desabilitado (regra abaixo). */
+         bem visíveis (Felipe, 30/12): adicionar à sacolinha
+         em verde chamativo e adicionar e continuar comprando
+         no azul forte do tema, os dois com texto legível.
+         Antes de escolher, seguem cinza desabilitado. */
       .detail-btn-primary {
         background: var(--price);
         border-color: var(--price);
@@ -3000,8 +3011,11 @@
         -webkit-touch-callout: default;
         overflow-wrap: anywhere;
       }
-      /* Botão verde grudado no rodapé, com o total nele;
-         "Copiar mensagem" discreto logo abaixo, de reserva. */
+      /* Rodapé da sacolinha igual ao dos pods (02/01/2027):
+         "Pedir pelo WhatsApp" verde em cima, com o total, e
+         "Continuar comprando" azul logo abaixo, os dois bem
+         visíveis; "Copiar mensagem" discreto de reserva. */
+      .cart-continue-btn { margin-top: 10px; }
       #wa-order-btn {
         margin-top: 0;
         background: var(--wa);
@@ -3291,13 +3305,13 @@
             <span class="toolbar-btn-label">Favoritos</span>
             <span class="fav-count" id="fav-count" aria-hidden="true">0</span>
           </button>
-          <button class="cart-open-btn" id="cart-open-btn" type="button" aria-label="Abrir carrinho, 0 itens">
+          <button class="cart-open-btn" id="cart-open-btn" type="button" aria-label="Abrir sacolinha, 0 itens">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="9" cy="21" r="1"></circle>
               <circle cx="20" cy="21" r="1"></circle>
               <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
             </svg>
-            <span class="toolbar-btn-label">Carrinho</span>
+            <span class="toolbar-btn-label">Sacolinha</span>
             <span class="cart-count" id="cart-count" aria-hidden="true">0</span>
           </button>
         </div>
@@ -3775,14 +3789,17 @@
                consegue fechar pra ver outros itens ou ir ao carrinho. -->
           <div class="blocked-actions" id="blocked-actions" hidden>
             <button class="blocked-btn" id="blocked-continue-btn" type="button">Ver outros itens</button>
-            <button class="blocked-btn" id="blocked-cart-btn" type="button">Ver o carrinho →</button>
+            <button class="blocked-btn" id="blocked-cart-btn" type="button">Ver a sacolinha →</button>
           </div>
-          <!-- Loja: "Adicionar ao carrinho" em cima (coloca o
-               item e abre o carrinho) e "Continuar comprando"
-               embaixo (coloca o item e volta pra grade) —
-               Felipe, 31/12. Nas vendedoras o botão de cima
-               some e sobra só o de baixo, como "Ver outros
-               itens" (a exportação da loja troca o texto). -->
+          <!-- Loja, igual ao site dos pods (Felipe, 02/01/2027):
+               "Adicionar à sacolinha" em cima (coloca o item e
+               já abre a revisão, com cupom, conferência dos
+               itens, "Pedir pelo WhatsApp" e "Continuar
+               comprando") e "Adicionar e continuar comprando"
+               embaixo (coloca o item e volta pra grade; esse
+               texto quem põe é o app.js só na loja). Nas
+               vendedoras o botão de cima some e sobra só o de
+               baixo, como "Ver outros itens". -->
           <div class="sheet-actions">
             <button class="detail-btn detail-btn-primary" id="view-cart-btn" type="button" disabled>
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3790,7 +3807,7 @@
                 <circle cx="20" cy="21" r="1"></circle>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
               </svg>
-              <span>Adicionar ao carrinho</span>
+              <span>Adicionar à sacolinha</span>
             </button>
             <button class="detail-btn detail-btn-secondary" id="continue-btn" type="button" disabled>Continuar comprando</button>
           </div>
@@ -3804,24 +3821,24 @@
       </div>
     </div>
 
-    <button class="cart-bar" id="cart-bar" type="button" hidden aria-label="Ver carrinho">
+    <button class="cart-bar" id="cart-bar" type="button" hidden aria-label="Ver sacolinha">
       <span class="cart-bar-main">
-        <strong id="cart-bar-count">1 item no carrinho</strong>
+        <strong id="cart-bar-count">1 item na sacolinha</strong>
         <span id="cart-bar-total">Total R$ 250,00</span>
       </span>
-      <span class="cart-bar-cta">Ver carrinho →</span>
+      <span class="cart-bar-cta">Ver sacolinha →</span>
     </button>
 
     <div class="overlay" id="cart-overlay">
       <div class="sheet cart-sheet" role="dialog" aria-modal="true" aria-labelledby="cart-title">
         <div class="sheet-body">
           <div class="cart-head">
-            <h2 class="cart-title" id="cart-title">Seu carrinho</h2>
-            <button class="close-btn cart-close-btn" id="cart-close-btn" type="button" aria-label="Fechar carrinho">✕</button>
+            <h2 class="cart-title" id="cart-title">Sua sacolinha</h2>
+            <button class="close-btn cart-close-btn" id="cart-close-btn" type="button" aria-label="Fechar sacolinha">✕</button>
           </div>
 
           <div class="cart-empty" id="cart-empty">
-            <p>Seu carrinho está vazio</p>
+            <p>Sua sacolinha está vazia</p>
             <button class="copy-btn" id="cart-empty-continue" type="button">Escolher itens</button>
           </div>
 
@@ -3837,11 +3854,14 @@
               <strong id="cart-coupon-value">− R$ 0,00</strong>
             </div>
 
-            <!-- Cupom escondido: só abre ao tocar em "Tenho cupom"
-                 (ou quando já está aplicado). -->
+            <!-- Cupom já aberto na revisão (02/01/2027, igual
+                 aos pods): a pessoa coloca o código direto,
+                 sem tocar em nada antes. O "Tenho cupom" fica
+                 escondido na loja, só pra exportação conferir. -->
             <div class="promo-wrap">
-              <button class="promo-toggle" id="promo-toggle" type="button" aria-expanded="false" aria-controls="promo-form">Tenho cupom</button>
-              <form class="promo-box" id="promo-form" hidden>
+              <p class="promo-label">Cupom de desconto</p>
+              <button class="promo-toggle" id="promo-toggle" type="button" aria-expanded="true" aria-controls="promo-form">Tenho cupom</button>
+              <form class="promo-box" id="promo-form">
                 <div class="promo-row" id="promo-row">
                   <input class="promo-input" id="promo-input" type="text" placeholder="Código do cupom" aria-label="Código do cupom" autocomplete="off" autocapitalize="characters" spellcheck="false" />
                   <button class="promo-apply-btn" id="promo-apply-btn" type="submit">Aplicar</button>
@@ -3881,13 +3901,16 @@
           </div>
         </div>
 
-        <!-- Rodapé grudado embaixo, sempre visível: botão verde
-             com o total e "Copiar mensagem" discreto abaixo. -->
+        <!-- Rodapé grudado embaixo, sempre visível, igual ao
+             dos pods: "Pedir pelo WhatsApp" verde com o total
+             em cima, "Continuar comprando" azul embaixo e
+             "Copiar mensagem" discreto de reserva. -->
         <div class="cart-footer" id="cart-footer" hidden>
           <!-- href do WhatsApp só na loja: a exportação injeta o
                número; aqui fica "#" pra vendedora/cliente dela
                não extrair o contato e pular a vendedora. -->
           <a class="copy-order-btn" id="wa-order-btn" href="https://wa.me/5515996280073" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>
+          <button class="detail-btn detail-btn-secondary cart-continue-btn" id="cart-continue-btn" type="button">Continuar comprando</button>
           <button class="copy-msg-btn" id="copy-order-btn" type="button">Copiar mensagem</button>
           <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
           <div class="msg-preview cart-msg" id="cart-msg-preview">

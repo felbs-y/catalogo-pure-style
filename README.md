@@ -18,7 +18,7 @@ vez de página em branco.
 
 - Arquivos: 38 · total 25.2 MiB de texto
 - Abertura (index + sw.js + manifesto + parte inicial):
-  542 KB
+  543 KB
   (307 KB com gzip do Pages)
 - Versão das fotos: 21ff8a6543c5
 

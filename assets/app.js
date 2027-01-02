@@ -45,7 +45,7 @@ var dataAttempts = 0;
 function loadDataAttempt(attempt) {
   dataAttempts = attempt;
   var s = document.createElement("script");
-  s.src = "assets/dados.js?v=20270101-2" + (attempt > 1 ? "&r=" + attempt : "");
+  s.src = "assets/dados.js?v=20270101-4" + (attempt > 1 ? "&r=" + attempt : "");
   s.async = true;
   if ("fetchPriority" in s) s.fetchPriority = "high";
   var dataTimer = setTimeout(function () {
@@ -914,10 +914,10 @@ function buildCard(item) {
     (soldOutAll || !PS_LOJA
       ? ". Toque para ver o item."
       : item.category === "Bonés"
-        ? ". Toque para escolher o fechamento e adicionar ao carrinho."
+        ? ". Toque para escolher o fechamento e adicionar à sacolinha."
         : item.category === "Perfumes e Cremes"
-          ? ". Toque para ver e adicionar ao carrinho."
-          : ". Toque para escolher o tamanho e adicionar ao carrinho."));
+          ? ". Toque para ver e adicionar à sacolinha."
+          : ". Toque para escolher o tamanho e adicionar à sacolinha."));
   var pills = isPerfume(item) ? "" : item.sizes.map(function (s) {
     return isSoldOut(item, s)
       ? '<span class="size-pill sold-out"><span class="size-pill-label">' + s +
@@ -3706,15 +3706,17 @@ function pickSize(size, btn) {
   updateCta();
 }
 
-/* Só duas opções no detalhe, e as duas já colocam o item no
-   carrinho: "Adicionar ao carrinho" (em cima) abre o
-   carrinho pra finalizar e "Continuar comprando" (embaixo)
-   volta pra grade.
+/* Só duas opções no detalhe, igual ao site dos pods
+   (Felipe, 02/01/2027), e as duas já colocam o item na
+   sacolinha: "Adicionar à sacolinha" (em cima) já abre a
+   revisão — cupom visível, conferência dos itens, "Pedir
+   pelo WhatsApp" e "Continuar comprando" — e "Adicionar e
+   continuar comprando" (embaixo) volta pra grade.
    Sem tamanho escolhido, as duas ficam desabilitadas.
    Trava de estoque: se o tamanho escolhido já esgotou na
    sacola (ex.: Mizuno 40 com 1 unidade já colocada), as duas
    desabilitam com aviso claro e só restam os caminhos de
-   fechar pra ver outros itens ou ir ao carrinho — adicionar
+   fechar pra ver outros itens ou ir à sacolinha — adicionar
    de novo aquele item+tamanho não tem como. Outro tamanho
    do mesmo modelo segue liberado. */
 function updateCta() {
@@ -3765,9 +3767,9 @@ function updateCta() {
     } else if (allGone) {
       hint.textContent = avail.length === 1 && current.sizes.length === 1
         ? exhaustedText(current, avail[0]) +
-          " Feche para continuar comprando outros itens ou veja o carrinho."
+          " Feche para continuar comprando outros itens ou veja a sacolinha."
         : "Todas as unidades disponíveis desse modelo já estão na sua sacola." +
-          " Feche para continuar comprando outros itens ou veja o carrinho.";
+          " Feche para continuar comprando outros itens ou veja a sacolinha.";
       hint.className = "hint warn";
       blockedActions.hidden = false;
     } else {
@@ -3783,7 +3785,7 @@ function updateCta() {
     hint.textContent = exhaustedText(current, chosenSize) +
       (hasOtherSize
         ? " Escolha outro tamanho ou feche para continuar comprando."
-        : " Feche para continuar comprando outros itens ou veja o carrinho.");
+        : " Feche para continuar comprando outros itens ou veja a sacolinha.");
     hint.className = "hint warn";
   } else {
     var qty = stockOf(current, chosenSize);
@@ -3840,6 +3842,15 @@ overlay.addEventListener("click", function (e) {
   if (e.target === overlay) closeItem();
 });
 
+/* Na loja o botão de baixo do detalhe diz o que ele faz,
+   igual aos pods (02/01/2027): coloca o item e volta pra
+   grade. Nas vendedoras ele segue "Ver outros itens" no
+   HTML (a exportação da loja troca esse texto, e aqui ele
+   ganha o nome completo ao abrir o aplicativo). */
+if (PS_LOJA) {
+  document.getElementById("continue-btn").textContent =
+    "Adicionar e continuar comprando";
+}
 document.getElementById("continue-btn").addEventListener("click", function () {
   /* Vendedoras: "Ver outros itens" só fecha o detalhe. */
   if (!PS_LOJA) { closeItem(); return; }
@@ -3853,8 +3864,8 @@ document.getElementById("view-cart-btn").addEventListener("click", function () {
 });
 
 /* Caminhos que seguem abertos com o adicionar bloqueado:
-   fechar pra continuar comprando outros itens, ou ver o
-   carrinho — nenhum dos dois coloca a unidade de novo. */
+   fechar pra continuar comprando outros itens, ou ver a
+   sacolinha — nenhum dos dois coloca a unidade de novo. */
 document.getElementById("blocked-continue-btn").addEventListener("click", function () {
   closeItem();
 });
@@ -3864,7 +3875,7 @@ document.getElementById("blocked-cart-btn").addEventListener("click", function (
   openCart(focusTarget);
 });
 
-/* ---------- carrinho ---------- */
+/* ---------- sacolinha ---------- */
 var cartOverlay = document.getElementById("cart-overlay");
 var cartOpenBtn = document.getElementById("cart-open-btn");
 var cartBar = document.getElementById("cart-bar");
@@ -3879,17 +3890,17 @@ function updateCartUI() {
   document.getElementById("cart-count").textContent = count;
   cartOpenBtn.setAttribute(
     "aria-label",
-    "Abrir carrinho, " + count + " " + itemWord(count)
+    "Abrir sacolinha, " + count + " " + itemWord(count)
   );
   cartBar.hidden = count === 0;
   document.body.classList.toggle("has-cart-bar", count > 0);
   document.getElementById("cart-bar-count").textContent =
-    count + " " + itemWord(count) + " no carrinho";
+    count + " " + itemWord(count) + " na sacolinha";
   document.getElementById("cart-bar-total").textContent =
     "Total " + money(cartTotalValue());
   cartBar.setAttribute(
     "aria-label",
-    "Ver carrinho, " + count + " " + itemWord(count) +
+    "Ver sacolinha, " + count + " " + itemWord(count) +
       ", total " + money(cartTotalValue())
   );
 }
@@ -3947,9 +3958,11 @@ function renderCart() {
     promoFeedback.textContent = promoNote;
     promoFeedback.className = "promo-feedback";
   }
-  /* Subtotal e desconto só aparecem quando há cupom; sem
-     desconto, o total do botão verde já diz tudo. */
-  document.getElementById("cart-subtotal-row").hidden = coupon <= 0;
+  /* Revisão igual à dos pods (02/01/2027): o subtotal
+     aparece sempre, pra pessoa conferir os valores junto
+     dos itens e do cupom; a linha do desconto só entra
+     quando há cupom valendo. */
+  document.getElementById("cart-subtotal-row").hidden = false;
   document.getElementById("cart-subtotal").textContent = money(cartSubtotalValue());
   document.getElementById("cart-coupon-row").hidden = coupon <= 0;
   if (appliedPromo) {
@@ -3958,7 +3971,7 @@ function renderCart() {
   }
   document.getElementById("cart-coupon-value").textContent = "−" + moneyShort(coupon);
   document.getElementById("wa-order-btn").textContent =
-    "Enviar pedido no WhatsApp · " + moneyShort(cartTotalValue());
+    "Pedir pelo WhatsApp · " + moneyShort(cartTotalValue());
   document.getElementById("cart-msg-text").textContent =
     cart.length ? cartMessage() : "";
 
@@ -4054,7 +4067,7 @@ function renderCart() {
     controls.appendChild(makeButton(
       "remove-btn",
       "Remover",
-      "Remover " + fullName(item) + " " + sizeNoun(item) + " " + entry.size + " do carrinho",
+      "Remover " + fullName(item) + " " + sizeNoun(item) + " " + entry.size + " da sacolinha",
       function () {
         cart.splice(idx, 1);
         syncCart();
@@ -4110,18 +4123,31 @@ document.getElementById("cart-empty-continue").addEventListener("click", functio
     document.getElementById("home-categories").scrollIntoView({ behavior: "smooth" });
   }
 });
+/* "Continuar comprando" da revisão (02/01/2027, igual aos
+   pods): fecha a sacolinha sem perder nada dela e volta pra
+   grade — ou pras categorias, se a pessoa abriu pela inicial. */
+document.getElementById("cart-continue-btn").addEventListener("click", function () {
+  closeCart();
+  if (view === "home") {
+    document.getElementById("home-categories").scrollIntoView({ behavior: "smooth" });
+  }
+});
 cartOverlay.addEventListener("click", function (e) {
   if (e.target === cartOverlay) closeCart();
 });
 
-/* Cupom escondido: a área só abre ao tocar em "Tenho cupom"
-   (ou quando já há cupom aplicado/aviso pra mostrar). */
-var promoOpen = false;
+/* Cupom já aberto na revisão da sacolinha, igual aos pods
+   (Felipe, 02/01/2027): quem adiciona cai direto na página
+   de conferir os itens e já vê o campo pra colocar o código,
+   sem tocar em "Tenho cupom" antes (o botãozinho fica
+   escondido na loja, só pra exportação conferir o id). */
+var promoOpen = true;
 function syncPromoUI() {
   var toggle = document.getElementById("promo-toggle");
-  toggle.hidden = !!appliedPromo;
-  toggle.setAttribute("aria-expanded", promoOpen ? "true" : "false");
-  document.getElementById("promo-form").hidden = !(promoOpen || appliedPromo);
+  toggle.hidden = PS_LOJA || !!appliedPromo;
+  toggle.setAttribute("aria-expanded", "true");
+  document.getElementById("promo-form").hidden =
+    !(PS_LOJA || promoOpen || appliedPromo);
 }
 document.getElementById("promo-toggle").addEventListener("click", function () {
   promoOpen = !promoOpen;
