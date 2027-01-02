@@ -559,7 +559,7 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20270102-2" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
+        s.src = "assets/app.js?v=20270102-3" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
         psAppAttempts++;
         var psAppTimer = setTimeout(function () {
@@ -2422,6 +2422,11 @@
       }
       .sheet-photo { position: relative; aspect-ratio: 3 / 2; background: var(--surface-2); overflow: hidden; }
       .sheet-photo img { width: 100%; height: 100%; object-fit: cover; }
+      /* Foto grande carregando (abrir/trocar de produto ou de
+         foto): escondida sobre o fundo neutro da caixa até a
+         foto atual chegar — nunca aparece a do produto
+         anterior. Vale pro detalhe e pro zoom (fundo escuro). */
+      #sheet-img.photo-loading, #zoom-img.photo-loading { visibility: hidden; }
       .sheet-photo.studio img { object-position: 50% 68%; }
       .sheet-photo.square { aspect-ratio: 1 / 1; }
       .sheet-photo.square img { object-position: 50% 50%; }
@@ -3278,7 +3283,7 @@
         </div>
         <!-- Atualizar esta data/hora (America/Sao_Paulo) a cada
              edição do catálogo: item novo, preço ou tamanho. -->
-        <p class="last-updated">Última atualização: <time datetime="2027-01-02T09:59-03:00">02/01 às 09h59</time></p>
+        <p class="last-updated">Última atualização: <time datetime="2027-01-02T10:03-03:00">02/01 às 10h03</time></p>
         <!-- Sem frase de apresentação no topo (Felipe,
              31/12/2026, nas duas versões): desnecessária —
              qualidade premium já aparece dentro de cada item. -->

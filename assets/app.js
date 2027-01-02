@@ -3008,9 +3008,24 @@ function setPhoto(i) {
   var photo = current.imgs[currentPhoto];
   document.getElementById("sheet-photo").classList.toggle("contain", !!photo.contain);
   var img = document.getElementById("sheet-img");
+  /* Nunca mostrar a foto do produto anterior: ao abrir/trocar
+     de produto (ou de foto da galeria), a foto grande fica
+     escondida sobre o fundo neutro da caixa até a foto atual
+     carregar — o navegador segura a imagem antiga na tela
+     enquanto a nova baixa, e era esse o clarão errado. Só
+     volta a aparecer no load, e só se ainda for esta foto
+     (troca rápida não revela foto de outro item). */
+  img.classList.add("photo-loading");
+  img.onload = function () {
+    if (current && current.imgs[currentPhoto] === photo) {
+      img.classList.remove("photo-loading");
+    }
+  };
   /* Foto grande que falha (ex.: TEN-30 no site publicado,
      miniatura ok e detalhe quebrado) tenta de novo sozinha
-     com endereço novo, até 2x, só se ainda for esta foto. */
+     com endereço novo, até 2x, só se ainda for esta foto.
+     Escondida durante as tentativas: fundo neutro, nunca a
+     foto anterior nem ícone quebrado. */
   img.setAttribute("data-retry", "0");
   img.onerror = function () {
     var n = parseInt(img.getAttribute("data-retry"), 10) || 0;
@@ -3023,6 +3038,11 @@ function setPhoto(i) {
     }, 700);
   };
   img.src = photo.src;
+  /* Já estava no cache (reabrir o mesmo item): mostra na hora,
+     sem esperar um load que pode nem disparar. */
+  if (img.complete && img.naturalWidth > 0) {
+    img.classList.remove("photo-loading");
+  }
   img.style.transform = current.zoom ? "scale(" + current.zoom + ")" : "";
   img.alt = fullName(current) + " " + itemDescriptor(current) +
     (photo.label ? " — " + photo.label.toLowerCase() : "");
@@ -3136,7 +3156,18 @@ function setZoomPhoto(i) {
   if (!current) return;
   setPhoto(i); /* mantém o detalhe sincronizado na mesma foto */
   var photo = current.imgs[currentPhoto];
+  /* Mesma regra do detalhe: escondida sobre o fundo escuro
+     até a foto atual carregar, nunca a foto anterior. */
+  zoomImg.classList.add("photo-loading");
+  zoomImg.onload = function () {
+    if (current && current.imgs[currentPhoto] === photo) {
+      zoomImg.classList.remove("photo-loading");
+    }
+  };
   zoomImg.src = photo.src;
+  if (zoomImg.complete && zoomImg.naturalWidth > 0) {
+    zoomImg.classList.remove("photo-loading");
+  }
   zoomImg.alt = document.getElementById("sheet-img").alt;
   zoomViewer.setAttribute("aria-label", "Foto ampliada: " + zoomImg.alt);
   var multi = current.imgs.length > 1;
@@ -3161,6 +3192,11 @@ function closeZoom() {
   if (!zoomOpen) return;
   zoomOpen = false;
   zoomViewer.hidden = true;
+  /* Limpa a foto ao fechar: reabrir em outro produto nunca
+     parte da foto anterior (o setZoomPhoto também esconde
+     até carregar). */
+  zoomImg.classList.add("photo-loading");
+  zoomImg.removeAttribute("src");
   resetZoom(false);
   /* Volta pro detalhe (que segue aberto atrás, com a rolagem
      ainda travada), na mesma foto. */
@@ -3826,6 +3862,12 @@ function addCurrentToCart() {
 function closeItem() {
   if (zoomOpen) closeZoom();
   overlay.classList.remove("open");
+  /* Limpa a foto grande ao fechar: o próximo detalhe nunca
+     parte da foto deste produto (o setPhoto também esconde
+     até a foto nova carregar). */
+  var sheetImg = document.getElementById("sheet-img");
+  sheetImg.classList.add("photo-loading");
+  sheetImg.removeAttribute("src");
   if (!document.getElementById("cart-overlay").classList.contains("open")) {
     document.body.style.overflow = "";
   }
