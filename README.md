@@ -16,11 +16,11 @@ a própria página decodifica as fotos das partes (fallback no
 index.html) e, se nem isso der, mostra aviso com WhatsApp em
 vez de página em branco.
 
-- Arquivos: 38 · total 25.2 MiB de texto
+- Arquivos: 39 · total 27.0 MiB de texto
 - Abertura (index + sw.js + manifesto + parte inicial):
-  544 KB
+  545 KB
   (307 KB com gzip do Pages)
-- Versão das fotos: 21ff8a6543c5
+- Versão das fotos: b2b7f8dd05d1
 
 Não editar à mão: gerar de novo com `gerar-github-pages-export.py`
 a partir do catálogo oficial, subir todos os arquivos e apagar do

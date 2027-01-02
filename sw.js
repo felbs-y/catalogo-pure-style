@@ -9,7 +9,7 @@
    quando a pessoa entra na categoria / abre o produto.
    Versão gerada do conteúdo: republicação troca a versão, o cache
    velho é apagado e nenhuma foto antiga fica presa. */
-var VERSION = "21ff8a6543c5";
+var VERSION = "b2b7f8dd05d1";
 var CACHE = "ps-fotos-" + VERSION;
 var SCOPE = self.registration.scope;
 var manifestPromise = null;

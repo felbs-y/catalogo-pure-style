@@ -545,7 +545,7 @@
         var link = document.createElement("link");
         link.rel = "preload";
         link.as = "script";
-        link.href = "assets/dados.js?v=20270102-1";
+        link.href = "assets/dados.js?v=20270102-2";
         document.head.appendChild(link);
       }
       function psLoadApp() {
@@ -559,7 +559,7 @@
           psShowHint("Carregando o catálogo… só um instante.");
         }
         var s = document.createElement("script");
-        s.src = "assets/app.js?v=20270102-3" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
+        s.src = "assets/app.js?v=20270102-4" + (psAppAttempts > 0 ? "&r=" + psAppAttempts : "");
         s.async = true;
         psAppAttempts++;
         var psAppTimer = setTimeout(function () {
@@ -3283,7 +3283,7 @@
         </div>
         <!-- Atualizar esta data/hora (America/Sao_Paulo) a cada
              edição do catálogo: item novo, preço ou tamanho. -->
-        <p class="last-updated">Última atualização: <time datetime="2027-01-02T10:03-03:00">02/01 às 10h03</time></p>
+        <p class="last-updated">Última atualização: <time datetime="2027-01-02T10:17-03:00">02/01 às 10h17</time></p>
         <!-- Sem frase de apresentação no topo (Felipe,
              31/12/2026, nas duas versões): desnecessária —
              qualidade premium já aparece dentro de cada item. -->
@@ -3503,7 +3503,7 @@
         <!-- Inicial unificada (Felipe, 30/12): todas as
              categorias direto na grade (tênis, camisetas,
              calças, shorts, óculos, acessórios, meias,
-             chinelos, bonés, perfumes e cremes e Todos em
+             cuecas, chinelos, bonés, perfumes e cremes e Todos em
              faixa larga), sem Masculina/Feminina/Infantil como
              porta. Os botões abaixo só filtram a grade e já
              abrem a categoria no público certo; nenhum item
@@ -3514,7 +3514,7 @@
              por 7 dias (data-new-until = adição + 7 dias;
              passou da data, o script tira sozinho). Calças
              (flare/infantil) até 05/01/2027, Camisetas até
-             04/01/2027. -->
+             04/01/2027, Cuecas até 09/01/2027. -->
         <div class="home-filter" role="group" aria-label="Filtrar categorias por público">
           <button class="chip" type="button" data-home-filter="tudo" aria-pressed="true">Tudo</button>
           <button class="chip" type="button" data-home-filter="masculina" aria-pressed="false">Masculina</button>
@@ -3603,6 +3603,19 @@
             <span class="category-info">
               <span class="category-text">
                 <span class="category-name">Meias</span>
+                <span class="category-meta">ver modelos</span>
+              </span>
+              <span class="category-arrow" aria-hidden="true">→</span>
+            </span>
+          </button>
+          <button class="category-card" type="button" data-category="Cuecas" data-audiences="masculina" data-new-until="2027-01-09" style="--glow: #ef4444; --cover-bg: #0a0c0f">
+            <span class="category-media">
+              <img class="category-fg" data-lazy-src="assets/capas/capa-cuecas.webp" alt="" width="640" height="533" decoding="async" />
+              <span class="category-new">Novidade</span>
+            </span>
+            <span class="category-info">
+              <span class="category-text">
+                <span class="category-name">Cuecas</span>
                 <span class="category-meta">ver modelos</span>
               </span>
               <span class="category-arrow" aria-hidden="true">→</span>
