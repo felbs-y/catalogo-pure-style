@@ -145,7 +145,7 @@ var ITEMS = [
   { id: "prophecy-14-marinho-vermelho-prata", code: "TEN-07", brand: "Mizuno", model: "Wave Prophecy 14", color: "marinho/vermelho/prata", sizes: [41], img: "assets/tenis/ten-07-1.webp", studio: true },
   { id: "prophecy-14-preto", code: "TEN-08", brand: "Mizuno", model: "Wave Prophecy 14", color: "preto", sizes: [39], soldOut: [{ size: 39, since: "2026-12-30" }], img: "assets/tenis/ten-08-1.webp", studio: true },
   { id: "prophecy-14-preto-vermelho-verde-agua", code: "TEN-09", brand: "Mizuno", model: "Wave Prophecy 14", color: "preto/vermelho/verde-água", sizes: [40], soldOut: [{ size: 40, since: "2026-12-30" }], img: "assets/tenis/ten-09-1.webp", studio: true },
-  { id: "prophecy-14-branco-prata", code: "TEN-10", brand: "Mizuno", model: "Wave Prophecy 14", color: "branco/prata", sizes: [38, 39, 41], soldOut: [{ size: 41, since: "2026-12-26" }], img: "assets/tenis/ten-10-1.webp", studio: true },
+  { id: "prophecy-14-branco-prata", code: "TEN-10", brand: "Mizuno", model: "Wave Prophecy 14", color: "branco/prata", sizes: [38, 39], img: "assets/tenis/ten-10-1.webp", studio: true },
   { id: "prophecy-x-preto-verde-neon", code: "TEN-11", brand: "Mizuno", model: "Wave Prophecy X", color: "preto/verde neon", sizes: [43], img: "assets/tenis/ten-11-1.webp", studio: true },
 
   /* Lote 2 de tênis (22/12): Nike, New Balance e Vans a R$ 230,
@@ -156,7 +156,7 @@ var ITEMS = [
     imgs: [{ src: "assets/tenis/ten-13-1.webp", label: "" }] },
   { id: "new-balance-9060-bordo-cereja", code: "TEN-14", category: "Tênis", femType: "Tênis", brand: "New Balance", model: "9060", color: "bordô cereja", sizes: [37], price: 230, studio: true,
     imgs: [{ src: "assets/tenis/ten-14-1.webp", label: "" }] },
-  { id: "vans-knu-tradicional", code: "TEN-15", category: "Tênis", femType: "Tênis", brand: "Vans", model: "KNU Tradicional", color: "preto/branco", sizes: [34, 35, 36, 41], soldOut: [{ size: 34, since: "2026-12-30" }, { size: 36, since: "2026-12-26" }], price: 230, studio: true,
+  { id: "vans-knu-tradicional", code: "TEN-15", category: "Tênis", femType: "Tênis", brand: "Vans", model: "KNU Tradicional", color: "preto/branco", sizes: [34, 35, 41], soldOut: [{ size: 34, since: "2026-12-30" }], price: 230, studio: true,
     imgs: [{ src: "assets/tenis/ten-15-1.webp", label: "" }] },
 
   /* Lote 3 de tênis (22/12): Air Force e SB Dunk são Nike no

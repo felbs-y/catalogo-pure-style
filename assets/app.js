@@ -45,7 +45,7 @@ var dataAttempts = 0;
 function loadDataAttempt(attempt) {
   dataAttempts = attempt;
   var s = document.createElement("script");
-  s.src = "assets/dados.js?v=20270101-4" + (attempt > 1 ? "&r=" + attempt : "");
+  s.src = "assets/dados.js?v=20270102-1" + (attempt > 1 ? "&r=" + attempt : "");
   s.async = true;
   if ("fetchPriority" in s) s.fetchPriority = "high";
   var dataTimer = setTimeout(function () {
